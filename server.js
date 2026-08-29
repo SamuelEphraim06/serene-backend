@@ -28,6 +28,9 @@ const assessmentRoutes   = require('./routes/assessments');
 const app = express();
 const PORT = process.env.PORT || 3001;
 
+// Trust Railway's reverse proxy
+app.set('trust proxy', 1);
+
 // ─── SECURITY MIDDLEWARE ─────────────────────────────────────────────────────
 app.use(helmet());
 app.use(cors({
