@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Serene — Backend Setup Guide</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400&display=swap');
+  :root {
+    --bg: #0d1117; --bg2: #131920; --bg3: #1a2330;
+    --surface: #1e2d3d; --border: rgba(100,160,200,0.15);
+    --accent: #4fa3d4; --accent2: #7ec8a0; --accent3: #d4a04f;
+    --text: #e8f0f7; --text2: #8da8bf; --text3: #566d80;
+    --danger: #e07070;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
+  .container { max-width: 860px; margin: 0 auto; padding: 60px 32px; }
+  h1 { font-family: 'Cormorant Garamond', serif; font-size: 42px; font-weight: 300; color: var(--accent); margin-bottom: 8px; }
+  .subtitle { color: var(--text2); font-size: 16px; margin-bottom: 60px; }
+  h2 { font-family: 'Cormorant Garamond', serif; font-size: 26px; font-weight: 400; margin: 44px 0 16px; color: var(--text); display: flex; align-items: center; gap: 10px; }
+  h3 { font-size: 15px; font-weight: 500; color: var(--accent2); margin: 24px 0 8px; }
+  p { color: var(--text2); margin-bottom: 12px; font-size: 14px; }
+  .step-num { width: 32px; height: 32px; border-radius: 50%; background: rgba(79,163,212,0.15); border: 1px solid rgba(79,163,212,0.3); display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--accent); flex-shrink: 0; }
+  pre {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin: 12px 0 20px;
+    overflow-x: auto;
+  }
+  code { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--accent2); }
+  pre code { color: #c9d8e8; }
+  .highlight { color: var(--accent3); }
+  .comment { color: var(--text3); }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+  }
+  .card-title { font-weight: 500; font-size: 15px; margin-bottom: 6px; }
+  .badge { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 11px; font-weight: 500; margin-left: 8px; }
+  .badge-green { background: rgba(126,200,160,0.15); color: var(--accent2); }
+  .badge-blue { background: rgba(79,163,212,0.15); color: var(--accent); }
+  .badge-gold { background: rgba(212,160,79,0.15); color: var(--accent3); }
+  .badge-red { background: rgba(224,112,112,0.15); color: var(--danger); }
+  .divider { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+  .warning {
+    background: rgba(212,160,79,0.08);
+    border: 1px solid rgba(212,160,79,0.25);
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 13px;
+    color: var(--accent3);
+    margin: 16px 0;
+  }
+  .success {
+    background: rgba(126,200,160,0.08);
+    border: 1px solid rgba(126,200,160,0.25);
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 13px;
+    color: var(--accent2);
+    margin: 16px 0;
+  }
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+  th { text-align: left; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text3); padding: 8px 12px; border-bottom: 1px solid var(--border); }
+  td { padding: 10px 12px; font-size: 13px; color: var(--text2); border-bottom: 1px solid rgba(100,160,200,0.06); }
+  td code { font-size: 12px; }
+  .arch-diagram {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--text2);
+    margin: 16px 0;
+  }
+  .arch-row { display: flex; justify-content: center; align-items: center; gap: 12px; margin: 8px 0; flex-wrap: wrap; }
+  .arch-box { padding: 8px 16px; border-radius: 8px; font-size: 12px; font-weight: 500; }
+  .arch-blue { background: rgba(79,163,212,0.15); border: 1px solid rgba(79,163,212,0.3); color: var(--accent); }
+  .arch-green { background: rgba(126,200,160,0.15); border: 1px solid rgba(126,200,160,0.3); color: var(--accent2); }
+  .arch-gold { background: rgba(212,160,79,0.15); border: 1px solid rgba(212,160,79,0.3); color: var(--accent3); }
+  .arch-arrow { color: var(--text3); font-size: 18px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <h1>Serene Backend</h1>
+  <div class="subtitle">Setup & Deployment Guide — From zero to a live MVP in ~45 minutes</div>
+
+  <!-- ARCHITECTURE -->
+  <h2><div class="step-num">⚡</div>Architecture Overview</h2>
+  <p>Serene uses a simple, modern stack optimised for rapid MVP development with minimal ops overhead.</p>
+
+  <div class="arch-diagram">
+    <div class="arch-row">
+      <div class="arch-box arch-blue">React Frontend (claude.ai app)</div>
+    </div>
+    <div class="arch-row"><div class="arch-arrow">↕ HTTPS REST API</div></div>
+    <div class="arch-row">
+      <div class="arch-box arch-green">Express.js Backend (Node.js)</div>
+    </div>
+    <div class="arch-row"><div class="arch-arrow">↕ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ↕</div></div>
+    <div class="arch-row">
+      <div class="arch-box arch-gold">Supabase (Postgres + Auth)</div>
+      &nbsp;&nbsp;
+      <div class="arch-box arch-blue">OpenAI OpenAI API</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Tech Stack</div>
+    <table>
+      <tr><th>Layer</th><th>Technology</th><th>Purpose</th></tr>
+      <tr><td>Frontend</td><td><code>HTML/JS</code></td><td>The UI prototype you already have</td></tr>
+      <tr><td>Backend</td><td><code>Node.js + Express</code></td><td>API server, business logic</td></tr>
+      <tr><td>Database</td><td><code>Supabase (PostgreSQL)</code></td><td>User data, check-ins, chat history</td></tr>
+      <tr><td>Authentication</td><td><code>Supabase Auth</code></td><td>JWT-based login/register, free</td></tr>
+      <tr><td>AI</td><td><code>OpenAI OpenAI</code></td><td>Therapy chat, insights, analysis</td></tr>
+      <tr><td>Hosting</td><td><code>Railway.app</code></td><td>Deploy backend in 2 mins, free tier</td></tr>
+    </table>
+  </div>
+
+  <hr class="divider">
+
+  <!-- STEP 1 -->
+  <h2><div class="step-num">1</div>Set Up Supabase (Database + Auth)</h2>
+  <p>Supabase gives you a free hosted PostgreSQL database, built-in authentication, and auto-generated APIs. No server setup needed.</p>
+
+  <h3>Create your project</h3>
+  <div class="card">
+    <div class="card-title">→ Go to <span style="color:var(--accent)">supabase.com</span> and create a free account</div>
+    <p style="margin-top:8px">Click "New Project" → Choose a region close to your users → Set a strong database password → Wait ~2 minutes for provisioning.</p>
+  </div>
+
+  <h3>Run the database schema</h3>
+  <p>In Supabase: click <strong>SQL Editor</strong> in the sidebar → <strong>New Query</strong> → paste the contents of <code>schema.sql</code> → click Run.</p>
+
+  <div class="success">✓ This creates 5 tables: users, checkins, chat_sessions, chat_messages, thought_records — with Row Level Security so each user can only access their own data.</div>
+
+  <h3>Get your API keys</h3>
+  <p>Go to <strong>Settings → API</strong> in your Supabase project. You'll need:</p>
+  <pre><code><span class="comment"># Copy these into your .env file</span>
+SUPABASE_URL=https://xxxxxxxxxxxx.supabase.co
+SUPABASE_ANON_KEY=eyJhbGciOi...          <span class="comment"># Public key (safe for frontend)</span>
+SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOi...  <span class="comment"># Secret key (backend only — NEVER expose this)</span></code></pre>
+
+  <hr class="divider">
+
+  <!-- STEP 2 -->
+  <h2><div class="step-num">2</div>Get Your OpenAI API Key</h2>
+
+  <div class="card">
+    <div class="card-title">→ Go to <span style="color:var(--accent)">console.openai.com</span></div>
+    <p style="margin-top:8px">Sign up → Go to <strong>API Keys</strong> → Create a new key → Copy it immediately (you won't see it again).</p>
+  </div>
+
+  <pre><code>OPENAI_API_KEY=sk-ant-api03-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</code></pre>
+
+  <div class="warning">⚠ Add billing details to your OpenAI account. New accounts get free credits but you'll need a payment method for production. OpenAI claude-opus-4-6 costs ~$15 per million input tokens — very affordable for an MVP.</div>
+
+  <hr class="divider">
+
+  <!-- STEP 3 -->
+  <h2><div class="step-num">3</div>Run the Backend Locally</h2>
+
+  <h3>Install Node.js</h3>
+  <p>If you don't have it: download from <strong>nodejs.org</strong> (version 18+). Check your version:</p>
+  <pre><code>node --version   <span class="comment"># Should output v18.x.x or higher</span></code></pre>
+
+  <h3>Install dependencies & configure</h3>
+  <pre><code><span class="comment"># In the serene-backend folder:</span>
+npm install
+
+<span class="comment"># Create your .env file</span>
+cp .env.example .env
+
+<span class="comment"># Open .env in any text editor and fill in your keys</span></code></pre>
+
+  <h3>Start the server</h3>
+  <pre><code>npm run dev
+
+<span class="comment"># You should see:</span>
+<span class="highlight">✅ Serene API running on port 3001</span></code></pre>
+
+  <h3>Test it's working</h3>
+  <pre><code>curl http://localhost:3001/health
+
+<span class="comment"># Should return:</span>
+{"status":"ok","timestamp":"2026-02-22T..."}</code></pre>
+
+  <hr class="divider">
+
+  <!-- STEP 4 -->
+  <h2><div class="step-num">4</div>API Reference</h2>
+
+  <h3>Authentication</h3>
+  <table>
+    <tr><th>Method</th><th>Endpoint</th><th>Description</th></tr>
+    <tr><td><span class="badge badge-green">POST</span></td><td><code>/api/auth/register</code></td><td>Create new account</td></tr>
+    <tr><td><span class="badge badge-green">POST</span></td><td><code>/api/auth/login</code></td><td>Login, returns JWT token</td></tr>
+    <tr><td><span class="badge badge-green">POST</span></td><td><code>/api/auth/logout</code></td><td>Invalidate session</td></tr>
+    <tr><td><span class="badge badge-green">POST</span></td><td><code>/api/auth/refresh</code></td><td>Refresh expired token</td></tr>
+  </table>
+
+  <h3>Check-Ins</h3>
+  <table>
+    <tr><th>Method</th><th>Endpoint</th><th>Auth</th></tr>
+    <tr><td><span class="badge badge-green">POST</span></td><td><code>/api/checkins</code></td><td><span class="badge badge-blue">Required</span></td></tr>
+    <tr><td><span class="badge badge-blue">GET</span></td><td><code>/api/checkins/today</code></td><td><span class="badge badge-blue">Required</span></td></tr>
+    <tr><td><span class="badge badge-blue">GET</span></td><td><code>/api/checkins/week</code></td><td><span class="badge badge-blue">Required</span></td></tr>
+    <tr><td><span class="badge badge-blue">GET</span></td><td><code>/api/checkins?page=1</code></td><td><span class="badge badge-blue">Required</span></td></tr>
+  </table>
+
+  <h3>AI Chat</h3>
+  <table>
+    <tr><th>Method</th><th>Endpoint</th><th>Notes</th></tr>
+    <tr><td><span class="badge badge-green">POST</span></td><td><code>/api/chat/message</code></td><td>Rate limited: 30/hour</td></tr>
+    <tr><td><span class="badge badge-blue">GET</span></td><td><code>/api/chat/history</code></td><td>?session_id=&limit=50</td></tr>
+    <tr><td><span class="badge badge-green">POST</span></td><td><code>/api/chat/new</code></td><td>Start new session</td></tr>
+  </table>
+
+  <h3>Example: Send an AI message</h3>
+  <pre><code>curl -X POST http://localhost:3001/api/chat/message \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "message": "I have been feeling really anxious this week",
+    "session_id": "session_123",
+    "mode": "CBT"
+  }'</code></pre>
+
+  <hr class="divider">
+
+  <!-- STEP 5 -->
+  <h2><div class="step-num">5</div>Deploy to Production (Railway)</h2>
+  <p>Railway is the easiest way to deploy a Node.js backend. Free tier available, upgrades to $5/month.</p>
+
+  <h3>Deploy in 3 steps</h3>
+  <div class="card" style="margin-bottom:10px">
+    <div class="card-title">1. Push your code to GitHub</div>
+    <pre style="margin:8px 0 0"><code>git init
+git add .
+git commit -m "Initial backend"
+git remote add origin https://github.com/yourusername/serene-backend.git
+git push -u origin main</code></pre>
+  </div>
+
+  <div class="card" style="margin-bottom:10px">
+    <div class="card-title">2. Connect to Railway</div>
+    <p style="margin-top:6px">Go to <strong>railway.app</strong> → New Project → Deploy from GitHub → Select your repo.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">3. Add environment variables</div>
+    <p style="margin-top:6px">In Railway: click your service → <strong>Variables</strong> → add all values from your <code>.env</code> file. Railway auto-restarts your server.</p>
+  </div>
+
+  <div class="success">✓ Railway gives you a URL like <code>serene-backend.up.railway.app</code> — that's your live API. Update FRONTEND_URL in Railway vars to your deployed frontend URL.</div>
+
+  <hr class="divider">
+
+  <!-- STEP 6 -->
+  <h2><div class="step-num">6</div>Connect the Frontend to the Backend</h2>
+  <p>In your <code>therapy-app.html</code> UI, add this to the top of the script section to point to your API:</p>
+
+  <pre><code><span class="comment">// Add this at the top of your &lt;script&gt; tag</span>
+const API_BASE = 'http://localhost:3001/api'; <span class="comment">// Change to Railway URL in production</span>
+let authToken = localStorage.getItem('serene_token');
+
+<span class="comment">// Login function</span>
+async function login(email, password) {
+  const res = await fetch(`${API_BASE}/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password })
+  });
+  const data = await res.json();
+  authToken = data.access_token;
+  localStorage.setItem('serene_token', authToken);
+}
+
+<span class="comment">// Send AI message (replace the local getAIResponse function)</span>
+async function sendToAI(message, sessionId) {
+  const res = await fetch(`${API_BASE}/chat/message`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${authToken}`
+    },
+    body: JSON.stringify({ message, session_id: sessionId, mode: currentMode })
+  });
+  const data = await res.json();
+  return data.message;
+}
+
+<span class="comment">// Save check-in</span>
+async function saveCheckin(moodScore, anxietyLevel, journalText, triggers) {
+  const res = await fetch(`${API_BASE}/checkins`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${authToken}`
+    },
+    body: JSON.stringify({ mood_score: moodScore, anxiety_level: anxietyLevel, journal_text: journalText, triggers })
+  });
+  return res.json();
+}</code></pre>
+
+  <hr class="divider">
+
+  <!-- NEXT STEPS -->
+  <h2><div class="step-num">→</div>Your MVP Launch Checklist</h2>
+
+  <div class="card">
+    <table>
+      <tr><th>Priority</th><th>Task</th><th>Time</th></tr>
+      <tr><td><span class="badge badge-red">Critical</span></td><td>Set up Supabase + run schema.sql</td><td>15 mins</td></tr>
+      <tr><td><span class="badge badge-red">Critical</span></td><td>Get OpenAI API key + add billing</td><td>5 mins</td></tr>
+      <tr><td><span class="badge badge-red">Critical</span></td><td>Run backend locally and test</td><td>10 mins</td></tr>
+      <tr><td><span class="badge badge-gold">Important</span></td><td>Deploy to Railway</td><td>15 mins</td></tr>
+      <tr><td><span class="badge badge-gold">Important</span></td><td>Connect frontend to real API</td><td>1-2 hours</td></tr>
+      <tr><td><span class="badge badge-blue">Later</span></td><td>Add login/register screens to UI</td><td>2-3 hours</td></tr>
+      <tr><td><span class="badge badge-blue">Later</span></td><td>Clinical review before public launch</td><td>Ongoing</td></tr>
+      <tr><td><span class="badge badge-green">Nice to have</span></td><td>Add push notifications (Resend.com)</td><td>2 hours</td></tr>
+    </table>
+  </div>
+
+  <div class="warning">⚠ <strong>Before going live with real users:</strong> Have a licensed therapist or clinical psychologist review the AI prompts. Ensure your privacy policy covers mental health data. Consider HIPAA compliance if serving US users.</div>
+
+  <p style="margin-top: 32px; color: var(--text3); font-size: 13px; text-align: center;">Serene Backend v1.0 · Built with Node.js + Supabase + OpenAI OpenAI</p>
+
+</div>
+</body>
+</html>
