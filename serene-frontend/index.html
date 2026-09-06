@@ -1,0 +1,2550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0D1B2A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Serene — AI Therapy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:      #0D1B2A;
+  --bg2:     #111F30;
+  --bg3:     #162538;
+  --border:  #1E3048;
+  --accent:  #4FA3D4;
+  --accent2: #7EC8A0;
+  --accent3: #D4A04F;
+  --danger:  #E07070;
+  --calm:    #8BAFC8;
+  --text:    #E8EDF2;
+  --text2:   #9DB0C4;
+  --text3:   #5A7A96;
+  --sidebar: 240px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+body {
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ── SIDEBAR ──────────────────────────────────────────────── */
+.sidebar {
+  position:fixed; top:0; left:0; bottom:0;
+  width:var(--sidebar);
+  background:var(--bg2);
+  border-right:1px solid var(--border);
+  display:flex; flex-direction:column;
+  z-index:100;
+  transition:width 0.3s;
+}
+
+.logo {
+  padding:28px 20px 20px;
+  font-family:'Cormorant Garamond',serif;
+  font-size:26px; font-weight:300;
+  letter-spacing:3px; color:var(--calm);
+  border-bottom:1px solid var(--border);
+}
+
+.logo span { color:var(--accent); font-style:italic; }
+
+.nav { flex:1; padding:16px 12px; overflow-y:auto; }
+
+.nav-section {
+  font-size:10px; letter-spacing:2px; text-transform:uppercase;
+  color:var(--text3); padding:12px 8px 6px; font-weight:500;
+}
+
+.nav-item {
+  display:flex; align-items:center; gap:12px;
+  padding:11px 12px; border-radius:10px; cursor:pointer;
+  color:var(--text2); font-size:13px; font-weight:400;
+  transition:all 0.2s; margin-bottom:2px;
+}
+
+.nav-item:hover { background:var(--bg3); color:var(--text); }
+.nav-item.active { background:rgba(79,163,212,0.12); color:var(--accent); }
+.nav-item svg { width:17px; height:17px; flex-shrink:0; }
+
+.sidebar-footer {
+  padding:12px; border-top:1px solid var(--border);
+  position:relative;
+}
+
+.user-info {
+  display:flex; align-items:center; gap:10px;
+  padding:10px 12px; border-radius:10px;
+  cursor:pointer; transition:background 0.2s;
+}
+.user-info:hover { background:var(--bg3); }
+
+.avatar {
+  width:34px; height:34px; border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:flex; align-items:center; justify-content:center;
+  font-size:13px; font-weight:500; color:#fff; flex-shrink:0;
+}
+
+.user-name { font-size:13px; font-weight:500; }
+.user-plan { font-size:11px; color:var(--text3); margin-top:1px; }
+
+/* Profile dropdown */
+#profileMenu {
+  display:none; position:absolute; bottom:72px; left:12px; right:12px;
+  background:var(--bg2); border:1px solid var(--border);
+  border-radius:12px; overflow:hidden;
+  box-shadow:0 -8px 32px rgba(0,0,0,0.4); z-index:200;
+}
+
+.profile-menu-header {
+  padding:14px 16px; border-bottom:1px solid var(--border);
+}
+
+.profile-menu-item {
+  display:flex; align-items:center; gap:10px;
+  padding:11px 16px; cursor:pointer; font-size:13px;
+  color:var(--text2); transition:background 0.15s;
+}
+.profile-menu-item:hover { background:var(--bg3); }
+.profile-menu-item.danger { color:var(--danger); border-top:1px solid var(--border); }
+
+/* ── MAIN ─────────────────────────────────────────────────── */
+.main {
+  margin-left:var(--sidebar);
+  height:100vh;
+  overflow:hidden;
+  display:flex; flex-direction:column;
+}
+
+/* Scrollable wrapper for all pages except chat */
+.page-wrapper, .page-wrapper-2 {
+  overflow-y:auto;
+  display:flex;
+  flex-direction:column;
+}
+/* Hide wrappers when chat is active, show chat */
+.page-wrapper:has(~ #page-chat.active),
+.page-wrapper-2:has(~ .page-wrapper-2) {
+  display: none;
+}
+
+.page-header {
+  padding:20px 28px 0;
+  display:flex; align-items:center; justify-content:space-between;
+  position:sticky; top:0; z-index:50;
+  background:linear-gradient(var(--bg) 80%,transparent);
+}
+
+.header-left h1 {
+  font-family:'Cormorant Garamond',serif;
+  font-size:28px; font-weight:300; color:var(--text);
+}
+
+.streak-badge {
+  font-size:12px; padding:5px 12px;
+  background:rgba(212,160,79,0.12);
+  border:1px solid rgba(212,160,79,0.25);
+  border-radius:20px; color:var(--accent3);
+  cursor:default;
+}
+
+/* ── PAGES ────────────────────────────────────────────────── */
+.page { display:none; padding:20px 28px 40px; }
+.page.active { display:block; }
+
+/* ── CARDS ────────────────────────────────────────────────── */
+.card {
+  background:var(--bg2); border:1px solid var(--border);
+  border-radius:16px; padding:20px;
+}
+
+.card-label { font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--text3); margin-bottom:8px; }
+.card-title { font-size:14px; font-weight:500; color:var(--text); margin-bottom:12px; }
+.card-value { font-family:'Cormorant Garamond',serif; font-size:48px; font-weight:300; line-height:1; }
+.card-desc  { font-size:12px; color:var(--text3); margin-top:6px; }
+
+.mood-great { color:var(--accent2); }
+.mood-ok    { color:var(--accent);  }
+.mood-low   { color:var(--danger);  }
+
+.grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+.grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:16px; }
+
+/* ── WELCOME ──────────────────────────────────────────────── */
+.welcome-text {
+  font-family:'Cormorant Garamond',serif;
+  font-size:34px; font-weight:300; margin-bottom:6px; line-height:1.2;
+}
+.welcome-text em { color:var(--calm); font-style:italic; }
+.welcome-sub { font-size:13px; color:var(--text2); margin-bottom:24px; }
+
+/* Mood bars */
+.mood-bar-container { display:flex; align-items:flex-end; gap:6px; height:80px; margin-bottom:8px; }
+.mood-bar {
+  flex:1; border-radius:4px 4px 0 0; min-height:4px;
+  background:rgba(100,160,200,0.15); transition:height 0.5s;
+  cursor:default; position:relative;
+}
+.mood-bar:hover::after {
+  content:attr(data-label); position:absolute; bottom:110%;
+  left:50%; transform:translateX(-50%);
+  background:var(--bg3); border:1px solid var(--border);
+  border-radius:6px; padding:4px 8px; font-size:11px;
+  white-space:nowrap; pointer-events:none;
+}
+.mood-days { display:flex; gap:6px; }
+.mood-day  { flex:1; text-align:center; font-size:10px; color:var(--text3); }
+
+/* Activity feed */
+.activity-item  { display:flex; gap:12px; align-items:flex-start; padding:10px 0; border-bottom:1px solid var(--border); }
+.activity-item:last-child { border-bottom:none; }
+.activity-icon  { width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0; }
+.act-blue { background:rgba(79,163,212,0.15); }
+.act-green{ background:rgba(126,200,160,0.15);}
+.act-gold { background:rgba(212,160,79,0.15); }
+.activity-title { font-size:13px; font-weight:500; margin-bottom:2px; }
+.activity-time  { font-size:11px; color:var(--text3); }
+
+/* Progress bars */
+.prog-item { margin-bottom:14px; }
+.prog-label{ display:flex; justify-content:space-between; font-size:12px; color:var(--text2); margin-bottom:5px; }
+.prog-bar  { height:5px; background:var(--bg3); border-radius:3px; overflow:hidden; }
+.prog-fill { height:100%; border-radius:3px; transition:width 0.8s ease; }
+
+/* AI badge */
+.ai-badge { display:flex; align-items:center; gap:6px; font-size:11px; color:var(--text3); }
+.ai-badge-dot { width:6px; height:6px; border-radius:50%; background:var(--accent2); animation:pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.4} }
+
+/* Tags */
+.tag { font-size:10px; padding:2px 7px; border-radius:10px; font-weight:500; margin-left:4px; }
+.tag-blue  { background:rgba(79,163,212,0.15); color:var(--accent);  }
+.tag-green { background:rgba(126,200,160,0.15);color:var(--accent2); }
+
+/* Empty state */
+.empty-state { text-align:center; padding:32px 0; }
+.empty-state-icon { font-size:36px; margin-bottom:10px; }
+.empty-state-text { font-size:13px; color:var(--text3); line-height:1.6; }
+
+/* Submit button */
+.submit-btn {
+  width:100%; padding:14px; border:none; border-radius:12px;
+  background:linear-gradient(135deg,var(--accent),rgba(79,163,212,0.7));
+  color:#fff; font-family:'DM Sans',sans-serif;
+  font-size:15px; font-weight:500; cursor:pointer;
+  margin-top:16px; transition:opacity 0.2s;
+}
+.submit-btn:hover { opacity:0.85; }
+.submit-btn:disabled { opacity:0.5; cursor:not-allowed; }
+
+/* ── CHECK-IN PAGE ────────────────────────────────────────── */
+.form-group { margin-bottom:20px; }
+.form-label { font-size:12px; letter-spacing:1px; text-transform:uppercase; color:var(--text3); display:block; margin-bottom:10px; }
+
+.mood-options { display:flex; gap:8px; flex-wrap:wrap; }
+.mood-option  {
+  flex:1; min-width:36px; padding:10px 4px; border-radius:10px;
+  border:1px solid var(--border); background:var(--bg3);
+  text-align:center; cursor:pointer; transition:all 0.2s;
+  font-size:13px; font-weight:500; color:var(--text2);
+}
+.mood-option:hover { border-color:var(--accent); color:var(--accent); }
+.mood-option.selected { background:rgba(79,163,212,0.15); border-color:var(--accent); color:var(--accent); }
+
+.trigger-options { display:flex; flex-wrap:wrap; gap:8px; }
+.trigger-chip {
+  padding:7px 14px; border-radius:20px; font-size:12px;
+  border:1px solid var(--border); background:var(--bg3);
+  cursor:pointer; transition:all 0.2s; color:var(--text2);
+}
+.trigger-chip:hover  { border-color:var(--accent2); color:var(--accent2); }
+.trigger-chip.active { background:rgba(126,200,160,0.15); border-color:var(--accent2); color:var(--accent2); }
+
+.journal-input {
+  width:100%; background:var(--bg3); border:1px solid var(--border);
+  border-radius:12px; padding:14px 16px; color:var(--text);
+  font-family:'DM Sans',sans-serif; font-size:14px;
+  line-height:1.6; resize:vertical; min-height:100px; outline:none;
+  transition:border-color 0.2s;
+}
+.journal-input:focus { border-color:var(--accent); }
+
+input[type="range"] { width:100%; accent-color:var(--accent); margin:8px 0; }
+.intensity-labels { display:flex; justify-content:space-between; font-size:11px; color:var(--text3); }
+
+/* ── CHAT PAGE ────────────────────────────────────────────── */
+/* Chat page fills remaining space in .main */
+#page-chat {
+  padding: 0 !important;
+  flex: 1;
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
+}
+#page-chat.active { display: flex !important; }
+
+.chat-header-bar {
+  padding: 20px 28px 16px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  background: var(--bg);
+}
+
+.chat-layout {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+  padding: 0 28px;
+}
+
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 0 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.chat-bubble {
+  max-width:75%; padding:13px 16px; border-radius:16px;
+  font-size:14px; line-height:1.7; white-space:pre-wrap;
+}
+.chat-bubble.user {
+  background:rgba(79,163,212,0.15); border:1px solid rgba(79,163,212,0.2);
+  align-self:flex-end; border-bottom-right-radius:4px;
+}
+.chat-bubble.assistant {
+  background:var(--bg2); border:1px solid var(--border);
+  align-self:flex-start; border-bottom-left-radius:4px; color:var(--text2);
+}
+.chat-bubble.crisis {
+  background:rgba(224,112,112,0.08); border:1px solid rgba(224,112,112,0.25);
+  align-self:flex-start; max-width:90%;
+}
+
+.chat-input-wrapper {
+  display:flex; gap:10px;
+  padding:12px 0 16px;
+  border-top:1px solid var(--border);
+  align-items:flex-end;
+  flex-shrink:0;
+  background: var(--bg);
+}
+.chat-input {
+  flex:1; background:var(--bg3); border:1px solid var(--border);
+  border-radius:12px; padding:12px 16px; color:var(--text);
+  font-family:'DM Sans',sans-serif; font-size:14px;
+  resize:none; outline:none; max-height:120px; min-height:44px;
+  transition:border-color 0.2s; line-height:1.5;
+}
+.chat-input:focus { border-color:var(--accent); }
+
+.send-btn {
+  width:44px; height:44px; border-radius:12px; border:none;
+  background:var(--accent); color:#fff; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  flex-shrink:0; transition:opacity 0.2s;
+}
+.send-btn:hover { opacity:0.8; }
+.send-btn:disabled { opacity:0.4; cursor:not-allowed; }
+
+.typing-indicator { display:flex; gap:4px; align-items:center; padding:13px 16px; }
+.typing-dot { width:6px; height:6px; border-radius:50%; background:var(--text3); animation:typing 1.2s infinite; }
+.typing-dot:nth-child(2){animation-delay:.2s}
+.typing-dot:nth-child(3){animation-delay:.4s}
+@keyframes typing{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+
+/* ── CBT TOOLS ────────────────────────────────────────────── */
+.tool-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-bottom:24px; }
+
+.tool-card {
+  background:var(--bg2); border:1px solid var(--border);
+  border-radius:16px; padding:20px; cursor:pointer;
+  transition:all 0.2s; position:relative; overflow:hidden;
+}
+.tool-card:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(0,0,0,0.3); }
+.tool-card.blue:hover  { border-color:rgba(79,163,212,0.4);  }
+.tool-card.green:hover { border-color:rgba(126,200,160,0.4); }
+.tool-card.gold:hover  { border-color:rgba(212,160,79,0.4);  }
+.tool-card.red:hover   { border-color:rgba(224,112,112,0.4); }
+
+.tool-icon { font-size:28px; margin-bottom:10px; }
+.tool-name { font-size:14px; font-weight:500; margin-bottom:6px; }
+.tool-desc { font-size:12px; color:var(--text3); line-height:1.5; }
+.tool-badge {
+  position:absolute; top:14px; right:14px;
+  font-size:10px; padding:3px 8px; border-radius:10px;
+  background:var(--bg3); color:var(--text3); border:1px solid var(--border);
+}
+
+/* Thought record */
+.thought-record { background:var(--bg2); border:1px solid var(--border); border-radius:16px; overflow:hidden; }
+.thought-record-header { padding:20px 24px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; }
+.thought-record-title { font-size:16px; font-weight:500; margin-bottom:2px; }
+.thought-record-subtitle { font-size:12px; color:var(--text3); }
+.thought-columns { display:grid; grid-template-columns:repeat(3,1fr); }
+.thought-col { padding:20px; border-right:1px solid var(--border); }
+.thought-col:last-child { border-right:none; }
+.thought-col-num   { font-size:10px; color:var(--text3); letter-spacing:2px; margin-bottom:6px; }
+.thought-col-label { font-size:12px; font-weight:500; margin-bottom:12px; color:var(--text2); }
+.thought-input {
+  width:100%; min-height:120px; background:var(--bg3);
+  border:1px solid var(--border); border-radius:10px;
+  padding:12px; color:var(--text); font-family:'DM Sans',sans-serif;
+  font-size:13px; line-height:1.6; resize:vertical; outline:none;
+  transition:border-color 0.2s;
+}
+.thought-input:focus { border-color:var(--accent); }
+
+/* Outline button */
+.outline-btn {
+  padding:8px 16px; border-radius:10px; font-size:13px;
+  border:1px solid var(--border); background:transparent;
+  color:var(--text2); cursor:pointer; font-family:'DM Sans',sans-serif;
+  transition:all 0.2s;
+}
+.outline-btn:hover { border-color:var(--accent); color:var(--accent); }
+
+/* Chip */
+.chip {
+  padding:7px 14px; border-radius:20px; font-size:12px;
+  border:1px solid var(--border); background:var(--bg3);
+  cursor:pointer; color:var(--text2); transition:all 0.2s; display:inline-block;
+}
+.chip:hover { border-color:var(--accent3); color:var(--accent3); }
+.chip.selected { background:rgba(212,160,79,0.15); border-color:var(--accent3); color:var(--accent3); }
+
+/* ── BREATHING PAGE ───────────────────────────────────────── */
+.breath-container { display:flex; flex-direction:column; align-items:center; padding:40px 0; }
+.breath-circle {
+  width:220px; height:220px; border-radius:50%;
+  border:2px solid var(--accent); display:flex;
+  align-items:center; justify-content:center;
+  font-size:16px; color:var(--text2); position:relative;
+  transition:transform 4s ease-in-out;
+}
+.breath-circle::before {
+  content:''; position:absolute; inset:-12px; border-radius:50%;
+  border:1px solid rgba(79,163,212,0.2);
+}
+.breath-circle::after {
+  content:''; position:absolute; inset:-24px; border-radius:50%;
+  border:1px solid rgba(79,163,212,0.1);
+}
+.breath-phase { font-size:22px; font-weight:300; font-family:'Cormorant Garamond',serif; color:var(--calm); }
+.breath-count { font-size:48px; font-weight:300; font-family:'Cormorant Garamond',serif; color:var(--accent); margin:20px 0 8px; }
+.breath-label { font-size:13px; color:var(--text3); margin-bottom:32px; }
+.breath-controls { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
+.breath-btn {
+  padding:10px 24px; border-radius:10px; font-size:14px;
+  border:1px solid var(--accent); color:var(--accent);
+  background:transparent; cursor:pointer; font-family:'DM Sans',sans-serif;
+  transition:all 0.2s;
+}
+.breath-btn:hover, .breath-btn.primary { background:var(--accent); color:#fff; }
+
+/* ── INSIGHTS ─────────────────────────────────────────────── */
+.insights-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.insight-card { background:var(--bg2); border:1px solid var(--border); border-radius:16px; padding:20px; }
+.insight-title { font-size:13px; font-weight:500; margin-bottom:12px; display:flex; align-items:center; gap:8px; }
+.insight-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.dot-blue  { background:var(--accent);  }
+.dot-green { background:var(--accent2); }
+.dot-gold  { background:var(--accent3); }
+
+/* ── WORRY TIMER ──────────────────────────────────────────── */
+#worry-timer-display {
+  text-align:center; padding:28px; margin:16px 0;
+  background:rgba(224,112,112,0.06);
+  border:1px solid rgba(224,112,112,0.15); border-radius:14px;
+}
+
+/* ── AUTH MODAL ───────────────────────────────────────────── */
+.modal-overlay {
+  position:fixed; inset:0; background:rgba(0,0,0,0.7);
+  display:flex; align-items:center; justify-content:center;
+  z-index:1000; padding:20px;
+}
+.auth-modal {
+  background:var(--bg2); border:1px solid var(--border);
+  border-radius:20px; padding:32px; width:100%; max-width:420px;
+}
+.auth-title { font-family:'Cormorant Garamond',serif; font-size:28px; font-weight:300; margin-bottom:6px; }
+.auth-sub   { font-size:13px; color:var(--text2); margin-bottom:24px; }
+
+.auth-input {
+  width:100%; background:var(--bg3); border:1px solid var(--border);
+  border-radius:10px; padding:13px 16px; color:var(--text);
+  font-family:'DM Sans',sans-serif; font-size:14px; outline:none;
+  margin-bottom:12px; transition:border-color 0.2s;
+}
+.auth-input:focus { border-color:var(--accent); }
+
+.auth-toggle { text-align:center; margin-top:16px; font-size:13px; color:var(--text3); }
+.auth-toggle span { color:var(--accent); cursor:pointer; }
+.auth-toggle span:hover { text-decoration:underline; }
+
+.auth-error {
+  background:rgba(224,112,112,0.1); border:1px solid rgba(224,112,112,0.2);
+  border-radius:8px; padding:10px 14px; font-size:13px; color:var(--danger);
+  margin-bottom:12px; display:none;
+}
+
+/* ── MOBILE HEADER ────────────────────────────────────────── */
+.mobile-header {
+  display:none; position:fixed; top:0; left:0; right:0;
+  height:56px; background:var(--bg2); border-bottom:1px solid var(--border);
+  z-index:150; align-items:center; padding:0 16px; gap:12px;
+  padding-top:env(safe-area-inset-top);
+}
+.mobile-header-logo {
+  font-family:'Cormorant Garamond',serif;
+  font-size:22px; font-weight:300; letter-spacing:2px; color:var(--calm); flex:1;
+}
+.mobile-avatar {
+  width:32px; height:32px; border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:flex; align-items:center; justify-content:center;
+  font-size:13px; font-weight:500; color:#fff; cursor:pointer; flex-shrink:0;
+}
+
+/* ── MOBILE BOTTOM NAV ────────────────────────────────────── */
+.mobile-nav {
+  display:none; position:fixed; bottom:0; left:0; right:0;
+  background:var(--bg2); border-top:1px solid var(--border);
+  z-index:150; padding-bottom:env(safe-area-inset-bottom);
+}
+.mobile-nav-inner { display:flex; justify-content:space-around; padding:6px 0; }
+.mobile-nav-item {
+  display:flex; flex-direction:column; align-items:center;
+  gap:3px; padding:6px 10px; cursor:pointer;
+  color:var(--text3); font-size:10px; border-radius:10px;
+  transition:all 0.2s; min-width:52px;
+}
+.mobile-nav-item svg { width:22px; height:22px; }
+.mobile-nav-item.active { color:var(--accent); }
+
+/* ── RESPONSIVE ───────────────────────────────────────────── */
+@media (max-width:900px) and (min-width:601px) {
+  :root { --sidebar:64px; }
+  .logo,.nav-label,.nav-item span,.sidebar-footer { display:none; }
+  .nav-item { justify-content:center; padding:12px; }
+  .grid-3 { grid-template-columns:repeat(2,1fr); }
+  .grid-2 { grid-template-columns:1fr; }
+  .tool-grid { grid-template-columns:repeat(2,1fr); }
+  .thought-columns { grid-template-columns:1fr; }
+  .insights-grid { grid-template-columns:1fr; }
+}
+
+@media (max-width:600px) {
+  .sidebar { display:none !important; }
+  .mobile-header { display:flex; }
+  .mobile-nav { display:block; }
+  .page-header { display:none; }
+  .main { margin-left:0; padding-top:0; }
+  .page { padding:72px 14px 80px; }
+  .welcome-text { font-size:26px; }
+  .grid-3 { grid-template-columns:1fr 1fr; gap:10px; }
+  .grid-3 .card:first-child { grid-column:1/-1; }
+  .grid-2 { grid-template-columns:1fr; gap:12px; }
+  .tool-grid { grid-template-columns:1fr 1fr; gap:10px; }
+  .tool-desc { display:none; }
+  .tool-card { padding:16px; }
+  .thought-columns { grid-template-columns:1fr; }
+  .thought-record-header { flex-direction:column; gap:10px; align-items:flex-start; }
+  .insights-grid { grid-template-columns:1fr; }
+
+  /* ── CHAT MOBILE FIX ─────────────────────────────────────── */
+  #page-chat {
+    position: fixed !important;
+    top: 56px !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 64px !important;
+    height: auto !important;
+    padding: 0 !important;
+    display: none;
+    flex-direction: column;
+  }
+  #page-chat.active {
+    display: flex !important;
+  }
+  .chat-header-bar {
+    padding: 10px 14px 8px;
+    flex-shrink: 0;
+  }
+  .chat-layout {
+    padding: 0 12px;
+    flex: 1;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 12px 0 8px;
+  }
+  .chat-input-wrapper {
+    padding: 10px 0 10px;
+    flex-shrink: 0;
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+  }
+  .chat-input {
+    font-size: 16px !important;
+  }
+  /* ── END CHAT MOBILE FIX ─────────────────────────────────── */
+
+  .chat-bubble { max-width:88%; }
+  .mood-options { gap:6px; }
+  .mood-option { min-width:30px; padding:8px 2px; font-size:12px; }
+  .breath-circle { width:180px; height:180px; }
+  .auth-modal { padding:24px 18px; }
+}
+
+@media (max-width:380px) {
+  .grid-3 { grid-template-columns:1fr; }
+  .tool-grid { grid-template-columns:1fr; }
+  .page { padding:68px 12px 76px; }
+}
+
+/* ── ASSESSMENT PAGE ──────────────────────────────────────── */
+.assessment-card {
+  background:var(--bg2); border:1px solid var(--border);
+  border-radius:16px; padding:24px; margin-bottom:16px;
+}
+.assessment-tabs {
+  display:flex; gap:10px; margin-bottom:24px;
+}
+.assessment-tab {
+  flex:1; padding:12px; border-radius:12px; cursor:pointer;
+  border:1px solid var(--border); background:var(--bg3);
+  text-align:center; transition:all 0.2s; font-size:14px;
+  font-weight:500; color:var(--text2);
+}
+.assessment-tab.active { background:rgba(79,163,212,0.15); border-color:var(--accent); color:var(--accent); }
+.assessment-question {
+  padding:16px 0; border-bottom:1px solid var(--border);
+}
+.assessment-question:last-child { border-bottom:none; }
+.question-text { font-size:14px; color:var(--text); margin-bottom:12px; line-height:1.6; }
+.question-num  { font-size:11px; color:var(--text3); margin-bottom:4px; letter-spacing:1px; text-transform:uppercase; }
+.answer-options { display:flex; gap:8px; flex-wrap:wrap; }
+.answer-option {
+  flex:1; min-width:calc(25% - 6px); padding:8px 4px;
+  border-radius:10px; border:1px solid var(--border);
+  background:var(--bg3); text-align:center; cursor:pointer;
+  transition:all 0.2s; font-size:11px; color:var(--text2);
+}
+.answer-option:hover   { border-color:var(--accent); color:var(--accent); }
+.answer-option.selected{ background:rgba(79,163,212,0.15); border-color:var(--accent); color:var(--accent); font-weight:500; }
+
+.score-display {
+  text-align:center; padding:28px;
+  background:var(--bg3); border-radius:14px; margin-bottom:20px;
+}
+.score-number { font-family:'Cormorant Garamond',serif; font-size:64px; font-weight:300; line-height:1; }
+.score-label  { font-size:18px; font-weight:500; margin-top:8px; }
+.score-desc   { font-size:13px; color:var(--text2); margin-top:6px; }
+
+.severity-none   { color: var(--accent2); }
+.severity-mild   { color: var(--accent3); }
+.severity-moderate { color: #E07070; }
+.severity-severe { color: var(--danger); }
+
+.trend-chart {
+  display:flex; align-items:flex-end; gap:8px;
+  height:80px; padding:8px 0;
+}
+.trend-bar {
+  flex:1; border-radius:4px 4px 0 0; min-height:4px;
+  background:rgba(79,163,212,0.3); position:relative; cursor:default;
+}
+.trend-bar:hover::after {
+  content:attr(data-label); position:absolute; bottom:110%;
+  left:50%; transform:translateX(-50%);
+  background:var(--bg3); border:1px solid var(--border);
+  border-radius:6px; padding:4px 8px; font-size:11px;
+  white-space:nowrap; pointer-events:none; color:var(--text);
+}
+.crisis-banner {
+  background:rgba(224,112,112,0.1); border:1px solid rgba(224,112,112,0.3);
+  border-radius:12px; padding:16px; margin-bottom:16px;
+}
+@media (max-width:600px) {
+  .answer-option { min-width:calc(50% - 4px); font-size:10px; padding:8px 2px; }
+  .assessment-tabs { gap:6px; }
+}
+</style>
+</head>
+<body>
+
+<!-- MOBILE HEADER -->
+<div class="mobile-header">
+  <div class="mobile-header-logo">Serene</div>
+  <div id="mobileAvatar" class="mobile-avatar" onclick="toggleMobileProfile()">?</div>
+</div>
+
+<!-- MOBILE PROFILE DROPDOWN -->
+<div id="mobileProfileMenu" style="
+  display:none;
+  position:fixed;
+  top:56px;
+  right:12px;
+  width:220px;
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:14px;
+  overflow:hidden;
+  box-shadow:0 8px 32px rgba(0,0,0,0.5);
+  z-index:500;
+">
+  <div style="padding:14px 16px;border-bottom:1px solid var(--border)">
+    <div style="font-size:14px;font-weight:500;color:var(--text)" id="mobileMenuName">—</div>
+    <div style="font-size:11px;color:var(--text3);margin-top:2px" id="mobileMenuEmail">—</div>
+  </div>
+  <div onclick="navigate('insights');toggleMobileProfile()" style="display:flex;align-items:center;gap:10px;padding:12px 16px;cursor:pointer;font-size:13px;color:var(--text2)">
+    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" d="M16 8v8m-4-5v5m-4-2v2"/></svg>
+    My Progress
+  </div>
+  <div onclick="logout()" style="display:flex;align-items:center;gap:10px;padding:12px 16px;cursor:pointer;font-size:13px;color:var(--danger);border-top:1px solid var(--border)">
+    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+    Sign Out
+  </div>
+</div>
+
+<!-- MOBILE BOTTOM NAV -->
+<div class="mobile-nav">
+  <div class="mobile-nav-inner">
+    <div class="mobile-nav-item active" id="mob-dashboard" onclick="navigate('dashboard')">
+      <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Home
+    </div>
+    <div class="mobile-nav-item" id="mob-checkin" onclick="navigate('checkin')">
+      <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M9 12.5l2 2 4-4"/></svg>
+      Check-In
+    </div>
+    <div class="mobile-nav-item" id="mob-chat" onclick="navigate('chat')">
+      <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+      Chat
+    </div>
+    <div class="mobile-nav-item" id="mob-cbt" onclick="navigate('cbt')">
+      <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+      CBT
+    </div>
+    <div class="mobile-nav-item" id="mob-insights" onclick="navigate('insights')">
+      <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+      Insights
+    </div>
+    <div class="mobile-nav-item" id="mob-assessment" onclick="navigate('assessment')">
+      <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+      Assess
+    </div>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="logo">S<span>e</span>rene</div>
+  <div class="nav">
+    <div class="nav-section">Main</div>
+    <div class="nav-item active" onclick="navigate('dashboard')">
+      <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span>Dashboard</span>
+    </div>
+    <div class="nav-item" onclick="navigate('checkin')">
+      <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M9 12.5l2 2 4-4"/></svg>
+      <span>Daily Check-In</span>
+    </div>
+    <div class="nav-section">Therapy</div>
+    <div class="nav-item" onclick="navigate('chat')">
+      <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+      <span>AI Therapist</span>
+    </div>
+    <div class="nav-item" onclick="navigate('cbt')">
+      <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+      <span>CBT Toolkit</span>
+    </div>
+    <div class="nav-item" onclick="navigate('breathing')">
+      <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M12 4c-1.5 3-4 4-4 7a4 4 0 008 0c0-3-2.5-4-4-7z"/><path stroke-linecap="round" d="M8.5 17.5c-1 1-1.5 2-1.5 3M15.5 17.5c1 1 1.5 2 1.5 3"/></svg>
+      <span>Breathing</span>
+    </div>
+    <div class="nav-section">Analytics</div>
+    <div class="nav-item" onclick="navigate('insights')">
+      <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+      <span>Insights</span>
+    </div>
+    <div class="nav-item" onclick="navigate('assessment')">
+      <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+      <span>Assessments</span>
+    </div>
+  </div>
+  <div class="sidebar-footer">
+    <div class="user-info" onclick="toggleProfileMenu()">
+      <div class="avatar" id="sidebarAvatar">?</div>
+      <div style="flex:1;min-width:0">
+        <div class="user-name" id="sidebarName">Loading...</div>
+        <div class="user-plan" id="sidebarPlan">Free Plan</div>
+      </div>
+      <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="color:var(--text3)"><path stroke-linecap="round" d="M5 15l7-7 7 7"/></svg>
+    </div>
+    <div id="profileMenu">
+      <div class="profile-menu-header">
+        <div style="font-size:14px;font-weight:500" id="menuName">—</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:2px" id="menuEmail">—</div>
+      </div>
+      <div class="profile-menu-item" onclick="navigate('insights');toggleProfileMenu()">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" d="M16 8v8m-4-5v5m-4-2v2"/></svg>
+        My Progress
+      </div>
+      <div class="profile-menu-item danger" onclick="logout()">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        Sign Out
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- Scrollable wrapper for all pages except chat -->
+  <div class="page-wrapper" id="pageWrapper">
+  <div class="page-header">
+    <div class="header-left">
+      <h1 id="headerTitle">Welcome</h1>
+    </div>
+    <div id="streakBadge" class="streak-badge">🔥 0 day streak</div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <div class="welcome-text">Your mind is <em>yours</em> to understand.</div>
+    <div class="welcome-sub" id="dashSub">Complete your first check-in to start tracking your wellbeing.</div>
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-label">Today's Mood</div>
+        <div class="card-value" id="dashMood" style="color:var(--text3);font-size:42px;font-family:'Cormorant Garamond'">—</div>
+        <div class="card-desc" id="dashMoodDesc">No check-in yet</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Anxiety Level</div>
+        <div class="card-value" id="dashAnxiety" style="color:var(--text3);font-size:42px;font-family:'Cormorant Garamond'">—</div>
+        <div class="card-desc" id="dashAnxietyDesc">No data yet</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Sessions This Week</div>
+        <div class="card-value" id="dashSessions" style="font-family:'Cormorant Garamond'">0</div>
+        <div class="card-desc">Goal: 7 daily check-ins</div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Mood This Week</div>
+        <div class="mood-bar-container" id="moodBars">
+          <div class="mood-bar" style="height:4%" data-label="No data"></div>
+          <div class="mood-bar" style="height:4%" data-label="No data"></div>
+          <div class="mood-bar" style="height:4%" data-label="No data"></div>
+          <div class="mood-bar" style="height:4%" data-label="No data"></div>
+          <div class="mood-bar" style="height:4%" data-label="No data"></div>
+          <div class="mood-bar" style="height:4%" data-label="No data"></div>
+          <div class="mood-bar" style="height:4%" data-label="No data"></div>
+        </div>
+        <div class="mood-days"><div class="mood-day">M</div><div class="mood-day">T</div><div class="mood-day">W</div><div class="mood-day">T</div><div class="mood-day">F</div><div class="mood-day">S</div><div class="mood-day">S</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Recent Activity</div>
+        <div id="activityFeed">
+          <div class="empty-state" style="padding:20px 0">
+            <div class="empty-state-icon">🌱</div>
+            <div class="empty-state-text">No activity yet.<br>Start with a check-in!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">AI Recommendation</div>
+        <div id="aiRecommendation" style="font-size:14px;line-height:1.7;color:var(--text2);padding:14px;background:rgba(79,163,212,0.06);border:1px solid rgba(79,163,212,0.15);border-radius:10px">
+          Complete your first <strong style="color:var(--text)">daily check-in</strong> to unlock personalised AI recommendations.
+        </div>
+        <div class="ai-badge" style="margin-top:10px"><div class="ai-badge-dot"></div> Powered by Serene AI</div>
+        <button class="submit-btn" onclick="navigate('checkin')">Start First Check-In →</button>
+      </div>
+      <div class="card">
+        <div class="card-title">Wellbeing Score</div>
+        <div style="margin-top:8px">
+          <div class="prog-item"><div class="prog-label"><span>Mood Stability</span><span id="pMood" style="color:var(--text3)">0%</span></div><div class="prog-bar"><div class="prog-fill" id="pMoodFill" style="width:0%;background:linear-gradient(90deg,var(--accent2),rgba(126,200,160,0.4))"></div></div></div>
+          <div class="prog-item"><div class="prog-label"><span>Anxiety Management</span><span id="pAnx" style="color:var(--text3)">0%</span></div><div class="prog-bar"><div class="prog-fill" id="pAnxFill" style="width:0%;background:linear-gradient(90deg,var(--accent),rgba(79,163,212,0.4))"></div></div></div>
+          <div class="prog-item"><div class="prog-label"><span>Engagement</span><span id="pEng" style="color:var(--text3)">0%</span></div><div class="prog-bar"><div class="prog-fill" id="pEngFill" style="width:0%;background:linear-gradient(90deg,var(--accent3),rgba(212,160,79,0.4))"></div></div></div>
+          <div class="prog-item"><div class="prog-label"><span>CBT Progress</span><span id="pCBT" style="color:var(--text3)">0%</span></div><div class="prog-bar"><div class="prog-fill" id="pCBTFill" style="width:0%;background:linear-gradient(90deg,var(--accent2),rgba(126,200,160,0.4))"></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHQ-9 AND GAD-7 CLINICAL SCORES ─────────────────────── -->
+    <div class="card" style="margin-bottom:16px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+        <div>
+          <div class="card-title" style="margin-bottom:2px">Clinical Assessment Scores</div>
+          <div style="font-size:12px;color:var(--text3)">PHQ-9 · Depression &nbsp;|&nbsp; GAD-7 · Anxiety &nbsp;·&nbsp; Validated psychometric instruments</div>
+        </div>
+        <button onclick="navigate('assessment')" style="padding:7px 16px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--accent);font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif">
+          Take Assessment →
+        </button>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px" id="dashAssessGrid">
+
+        <!-- PHQ-9 Card -->
+        <div style="padding:16px;background:var(--bg3);border-radius:12px;border:1px solid var(--border)">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+            <div>
+              <div style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);margin-bottom:3px">PHQ-9</div>
+              <div style="font-size:12px;color:var(--text2)">Depression Scale</div>
+            </div>
+            <div id="dashPhq9Score" style="font-family:'Cormorant Garamond',serif;font-size:38px;font-weight:300;color:var(--text3)">—</div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div id="dashPhq9Severity" style="font-size:12px;font-weight:500;color:var(--text3)">No data yet</div>
+            <div id="dashPhq9Due" style="font-size:10px;color:var(--text3)"></div>
+          </div>
+          <!-- Score bar -->
+          <div style="margin-top:10px">
+            <div style="height:4px;background:var(--bg2);border-radius:2px;overflow:hidden">
+              <div id="dashPhq9Bar" style="height:100%;width:0%;border-radius:2px;transition:width 0.8s ease;background:var(--accent2)"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-top:4px">
+              <div style="font-size:9px;color:var(--text3)">0 — None</div>
+              <div style="font-size:9px;color:var(--text3)">27 — Severe</div>
+            </div>
+          </div>
+          <div id="dashPhq9Action" style="margin-top:8px;font-size:11px;color:var(--text3);font-style:italic"></div>
+        </div>
+
+        <!-- GAD-7 Card -->
+        <div style="padding:16px;background:var(--bg3);border-radius:12px;border:1px solid var(--border)">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+            <div>
+              <div style="font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);margin-bottom:3px">GAD-7</div>
+              <div style="font-size:12px;color:var(--text2)">Anxiety Scale</div>
+            </div>
+            <div id="dashGad7Score" style="font-family:'Cormorant Garamond',serif;font-size:38px;font-weight:300;color:var(--text3)">—</div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div id="dashGad7Severity" style="font-size:12px;font-weight:500;color:var(--text3)">No data yet</div>
+            <div id="dashGad7Due" style="font-size:10px;color:var(--text3)"></div>
+          </div>
+          <!-- Score bar -->
+          <div style="margin-top:10px">
+            <div style="height:4px;background:var(--bg2);border-radius:2px;overflow:hidden">
+              <div id="dashGad7Bar" style="height:100%;width:0%;border-radius:2px;transition:width 0.8s ease;background:var(--accent)"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-top:4px">
+              <div style="font-size:9px;color:var(--text3)">0 — Minimal</div>
+              <div style="font-size:9px;color:var(--text3)">21 — Severe</div>
+            </div>
+          </div>
+          <div id="dashGad7Action" style="margin-top:8px;font-size:11px;color:var(--text3);font-style:italic"></div>
+        </div>
+
+      </div>
+
+      <!-- No assessment prompt -->
+      <div id="dashAssessPrompt" style="display:none;text-align:center;padding:20px 0">
+        <div style="font-size:13px;color:var(--text2);margin-bottom:10px">
+          Complete a PHQ-9 or GAD-7 assessment to track your clinical outcome scores over time.
+        </div>
+        <div style="font-size:11px;color:var(--text3)">
+          Referenced in: Inkster et al. (2018) · Goldberg (2026) · Spitzer et al. (2006)
+        </div>
+      </div>
+
+      <!-- Citation -->
+      <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border);font-size:10px;color:var(--text3);font-style:italic">
+        PHQ-9: Kroenke, Spitzer & Williams (2001). J Gen Internal Medicine, 16(9). &nbsp;·&nbsp;
+        GAD-7: Spitzer et al. (2006). Archives of Internal Medicine, 166(10).
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CHECK-IN -->
+  <div class="page" id="page-checkin">
+    <div style="max-width:640px">
+      <div style="font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:300;margin-bottom:6px">Daily Check-In</div>
+      <div style="color:var(--text2);font-size:14px;margin-bottom:28px">Take a moment to check in with yourself. Honest answers build better insights.</div>
+      <div class="card">
+        <div class="form-group">
+          <label class="form-label">How is your mood right now? (1 = very low, 10 = excellent)</label>
+          <div class="mood-options" id="moodOptions">
+            <div class="mood-option" onclick="selectMood(1)">1</div>
+            <div class="mood-option" onclick="selectMood(2)">2</div>
+            <div class="mood-option" onclick="selectMood(3)">3</div>
+            <div class="mood-option" onclick="selectMood(4)">4</div>
+            <div class="mood-option" onclick="selectMood(5)">5</div>
+            <div class="mood-option" onclick="selectMood(6)">6</div>
+            <div class="mood-option" onclick="selectMood(7)">7</div>
+            <div class="mood-option" onclick="selectMood(8)">8</div>
+            <div class="mood-option" onclick="selectMood(9)">9</div>
+            <div class="mood-option" onclick="selectMood(10)">10</div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Anxiety level (1 = calm, 10 = very anxious)</label>
+          <input type="range" min="1" max="10" value="5" id="anxietySlider" oninput="document.getElementById('anxietyVal').textContent=this.value+'/10'">
+          <div class="intensity-labels"><span>Calm</span><span id="anxietyVal" style="color:var(--accent)">5/10</span><span>Very anxious</span></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">What's been on your mind? (optional)</label>
+          <textarea class="journal-input" id="journalText" placeholder="Write freely — this is just for you. What happened today? How are you really feeling?"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Any triggers today? (optional)</label>
+          <div class="trigger-options">
+            <div class="trigger-chip" onclick="toggleTrigger(this,'work')">Work stress</div>
+            <div class="trigger-chip" onclick="toggleTrigger(this,'sleep')">Poor sleep</div>
+            <div class="trigger-chip" onclick="toggleTrigger(this,'relationships')">Relationships</div>
+            <div class="trigger-chip" onclick="toggleTrigger(this,'health')">Health</div>
+            <div class="trigger-chip" onclick="toggleTrigger(this,'finances')">Finances</div>
+            <div class="trigger-chip" onclick="toggleTrigger(this,'loneliness')">Loneliness</div>
+            <div class="trigger-chip" onclick="toggleTrigger(this,'uncertainty')">Uncertainty</div>
+            <div class="trigger-chip" onclick="toggleTrigger(this,'academic')">Academic</div>
+          </div>
+        </div>
+        <button class="submit-btn" onclick="submitCheckin()">Save Check-In</button>
+      </div>
+    </div>
+  </div>
+
+  </div><!-- end .page-wrapper -->
+
+  <!-- CHAT -->
+  <div class="page" id="page-chat">
+    <!-- Header bar -->
+    <div class="chat-header-bar">
+      <div style="font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:300;margin-bottom:2px">AI Therapist</div>
+      <div style="color:var(--text2);font-size:12px">Evidence-based support, available anytime &nbsp;·&nbsp; Not a replacement for professional care</div>
+    </div>
+    <!-- Chat layout: messages + input pinned to bottom -->
+    <div class="chat-layout">
+      <div class="chat-messages" id="chatMessages">
+        <div class="chat-bubble assistant">Hello. I'm Serene, your AI mental health companion. I'm here to listen and support you using evidence-based techniques.
+
+How are you feeling right now? You can share as much or as little as you'd like.</div>
+      </div>
+      <div class="chat-input-wrapper">
+        <textarea class="chat-input" id="chatInput" placeholder="Share what's on your mind..." rows="1" onkeydown="handleChatKey(event)" oninput="autoResize(this)"></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scrollable wrapper continued for remaining pages -->
+  <div class="page-wrapper page-wrapper-2" id="pageWrapper2">
+
+  <!-- CBT TOOLKIT -->
+  <div class="page" id="page-cbt">
+    <div style="font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:300;margin-bottom:6px">CBT Toolkit</div>
+    <div style="color:var(--text2);font-size:14px;margin-bottom:24px">Evidence-based cognitive behavioural tools, adapted to your patterns.</div>
+    <div class="tool-grid">
+      <div class="tool-card blue" onclick="showCBTTool('thought')">
+        <div class="tool-icon">📓</div>
+        <div class="tool-name">Thought Record</div>
+        <div class="tool-desc">Identify automatic negative thoughts and reframe cognitive distortions using the CBT 3-column technique.</div>
+        <div class="tool-badge">Most used</div>
+      </div>
+      <div class="tool-card green" onclick="showCBTTool('evidence')">
+        <div class="tool-icon">⚖️</div>
+        <div class="tool-name">Evidence Testing</div>
+        <div class="tool-desc">Challenge beliefs by weighing evidence for and against your thoughts.</div>
+        <div class="tool-badge">Intermediate</div>
+      </div>
+      <div class="tool-card gold" onclick="showCBTTool('activation')">
+        <div class="tool-icon">🪜</div>
+        <div class="tool-name">Behavioural Activation</div>
+        <div class="tool-desc">Break cycles of avoidance and low mood by scheduling meaningful activities.</div>
+        <div class="tool-badge">For low mood</div>
+      </div>
+      <div class="tool-card red" onclick="showCBTTool('worry')">
+        <div class="tool-icon">🎯</div>
+        <div class="tool-name">Worry Time</div>
+        <div class="tool-desc">Contain anxious thoughts by scheduling a dedicated worry period.</div>
+        <div class="tool-badge">For anxiety</div>
+      </div>
+    </div>
+    <div id="cbtToolPanel" style="display:none">
+
+      <!-- Thought Record -->
+      <div id="tool-thought" style="display:none">
+        <div class="thought-record">
+          <div class="thought-record-header">
+            <div><div class="thought-record-title">Thought Record</div><div class="thought-record-subtitle">Identify · Challenge · Reframe</div></div>
+            <button class="outline-btn" onclick="analyzeThought()">Get AI Feedback →</button>
+          </div>
+          <div class="thought-columns">
+            <div class="thought-col">
+              <div class="thought-col-num">01</div>
+              <div class="thought-col-label">Situation & Trigger</div>
+              <textarea class="thought-input" id="t1" placeholder="What happened? When, where, who was involved?"></textarea>
+            </div>
+            <div class="thought-col">
+              <div class="thought-col-num">02</div>
+              <div class="thought-col-label">Automatic Thoughts</div>
+              <textarea class="thought-input" id="t2" placeholder="What thoughts went through your mind?"></textarea>
+            </div>
+            <div class="thought-col">
+              <div class="thought-col-num">03</div>
+              <div class="thought-col-label">Balanced Response</div>
+              <textarea class="thought-input" id="t3" placeholder="A more realistic, helpful way to see this?"></textarea>
+            </div>
+          </div>
+          <div style="padding:16px 24px;border-top:1px solid var(--border);display:flex;gap:10px">
+            <button class="submit-btn" style="max-width:180px;margin:0" onclick="saveThought()">Save Record</button>
+            <button class="outline-btn" onclick="analyzeThought()">AI Analysis</button>
+          </div>
+        </div>
+        <div id="thoughtFeedback" style="display:none;margin-top:16px;padding:20px;background:rgba(79,163,212,0.06);border:1px solid rgba(79,163,212,0.2);border-radius:14px">
+          <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:10px">AI Analysis</div>
+          <div id="thoughtFeedbackText" style="font-size:14px;line-height:1.8;color:var(--text2)"></div>
+        </div>
+      </div>
+
+      <!-- Evidence Testing -->
+      <div id="tool-evidence" style="display:none">
+        <div class="thought-record">
+          <div class="thought-record-header">
+            <div><div class="thought-record-title">Evidence Testing</div><div class="thought-record-subtitle">Examine the facts · Build a balanced view</div></div>
+            <button class="outline-btn" onclick="analyzeEvidence()">AI Feedback →</button>
+          </div>
+          <div style="padding:24px">
+            <div class="form-group">
+              <label class="form-label">The belief you want to test</label>
+              <textarea class="thought-input" id="ev-belief" placeholder='e.g. "I always fail when it matters most"' style="min-height:60px"></textarea>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:4px">
+              <div>
+                <div style="font-size:12px;font-weight:500;color:var(--text2);margin-bottom:8px">✅ Evidence FOR this belief</div>
+                <textarea class="thought-input" id="ev-for" placeholder="Specific facts that support it..." style="min-height:120px"></textarea>
+              </div>
+              <div>
+                <div style="font-size:12px;font-weight:500;color:var(--text2);margin-bottom:8px">❌ Evidence AGAINST this belief</div>
+                <textarea class="thought-input" id="ev-against" placeholder="Facts that contradict it, times it wasn't true..." style="min-height:120px"></textarea>
+              </div>
+            </div>
+            <div class="form-group" style="margin-top:16px">
+              <label class="form-label">Balanced conclusion</label>
+              <textarea class="thought-input" id="ev-conclusion" placeholder="A fairer, more accurate belief after weighing both sides..." style="min-height:60px"></textarea>
+            </div>
+            <div style="display:flex;gap:10px;margin-top:8px">
+              <button class="submit-btn" style="max-width:180px;margin:0" onclick="saveEvidence()">Save</button>
+              <button class="outline-btn" onclick="analyzeEvidence()">AI Feedback</button>
+            </div>
+          </div>
+        </div>
+        <div id="evidenceFeedback" style="display:none;margin-top:16px;padding:20px;background:rgba(126,200,160,0.06);border:1px solid rgba(126,200,160,0.2);border-radius:14px">
+          <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:10px">AI Analysis</div>
+          <div id="evidenceFeedbackText" style="font-size:14px;line-height:1.8;color:var(--text2)"></div>
+        </div>
+      </div>
+
+      <!-- Behavioural Activation -->
+      <div id="tool-activation" style="display:none">
+        <div class="thought-record">
+          <div class="thought-record-header">
+            <div><div class="thought-record-title">Behavioural Activation</div><div class="thought-record-subtitle">Schedule activities · Track your mood</div></div>
+          </div>
+          <div style="padding:24px">
+            <div style="font-size:13px;color:var(--text2);line-height:1.7;margin-bottom:20px;padding:14px;background:rgba(212,160,79,0.06);border:1px solid rgba(212,160,79,0.15);border-radius:10px">
+              When mood is low, we tend to withdraw — which makes mood worse. Behavioural Activation breaks this cycle by scheduling small, meaningful activities and noticing how they affect your energy.
+            </div>
+            <div class="form-group">
+              <label class="form-label">Current mood (1–10)</label>
+              <input type="range" min="1" max="10" value="5" id="baMood" oninput="document.getElementById('baMoodVal').textContent=this.value+'/10'">
+              <div class="intensity-labels"><span>Very low</span><span id="baMoodVal" style="color:var(--accent)">5/10</span><span>Great</span></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Choose an activity</label>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+                <div class="chip" onclick="selectChip(this,'ba')">🚶 Short walk</div>
+                <div class="chip" onclick="selectChip(this,'ba')">📞 Call a friend</div>
+                <div class="chip" onclick="selectChip(this,'ba')">🎵 Listen to music</div>
+                <div class="chip" onclick="selectChip(this,'ba')">📖 Read 10 pages</div>
+                <div class="chip" onclick="selectChip(this,'ba')">🍳 Cook a meal</div>
+                <div class="chip" onclick="selectChip(this,'ba')">🌿 Go outside</div>
+                <div class="chip" onclick="selectChip(this,'ba')">✏️ Journal</div>
+                <div class="chip" onclick="selectChip(this,'ba')">🧘 Stretch</div>
+              </div>
+              <textarea class="thought-input" id="baActivity" placeholder="Or describe your own activity..." style="min-height:50px"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">When will you do this?</label>
+              <input type="datetime-local" id="baWhen" style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Why does this matter to you?</label>
+              <textarea class="thought-input" id="baWhy" placeholder="Connecting to your values makes it more effective..." style="min-height:60px"></textarea>
+            </div>
+            <button class="submit-btn" onclick="saveActivation()">Schedule Activity</button>
+            <div id="baLog" style="display:none;margin-top:24px">
+              <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:12px">Scheduled Activities</div>
+              <div id="baLogItems"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Worry Time -->
+      <div id="tool-worry" style="display:none">
+        <div class="thought-record">
+          <div class="thought-record-header">
+            <div><div class="thought-record-title">Worry Time</div><div class="thought-record-subtitle">Contain worry · Free your mind</div></div>
+          </div>
+          <div style="padding:24px">
+            <div style="font-size:13px;color:var(--text2);line-height:1.7;margin-bottom:20px;padding:14px;background:rgba(224,112,112,0.06);border:1px solid rgba(224,112,112,0.15);border-radius:10px">
+              Worry Time teaches your brain there's a dedicated space for worries — so they don't need to dominate your whole day. When a worry appears outside this time, tell yourself: <em>"I'll address that at my scheduled worry time."</em>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Scheduled worry time & duration</label>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+                <input type="time" id="worryTime" value="18:00" style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none">
+                <select id="worryDuration" style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none">
+                  <option value="10">10 minutes</option>
+                  <option value="15" selected>15 minutes</option>
+                  <option value="20">20 minutes</option>
+                  <option value="30">30 minutes</option>
+                </select>
+                <button class="outline-btn" onclick="startWorryTimer()">Start Timer</button>
+              </div>
+            </div>
+            <div id="worryTimerDisplay" style="display:none;text-align:center;padding:28px;margin:16px 0;background:rgba(224,112,112,0.06);border:1px solid rgba(224,112,112,0.15);border-radius:14px">
+              <div id="worryTimerCount" style="font-family:'Cormorant Garamond',serif;font-size:52px;font-weight:300;color:var(--danger)">15:00</div>
+              <div style="font-size:13px;color:var(--text2);margin-top:4px">Worry time in progress — write your worries below</div>
+              <button class="outline-btn" style="margin-top:16px" onclick="stopWorryTimer()">End Session</button>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Write your worries here</label>
+              <textarea class="thought-input" id="worryList" placeholder="List each worry. Getting them out of your head and onto paper is the first step." style="min-height:140px"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">For each worry — solvable or unsolvable?</label>
+              <textarea class="thought-input" id="worrySolvable" placeholder="Solvable: write one small action step.&#10;Unsolvable: practice acknowledging it and letting it be." style="min-height:80px"></textarea>
+            </div>
+            <button class="submit-btn" onclick="saveWorrySession()">Save Session</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- BREATHING -->
+  <div class="page" id="page-breathing">
+    <div style="font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:300;margin-bottom:6px">Breathing Exercises</div>
+    <div style="color:var(--text2);font-size:14px;margin-bottom:28px">Regulate your nervous system. Calm the body first, then the mind.</div>
+    <div style="display:flex;gap:12px;margin-bottom:32px;flex-wrap:wrap">
+      <button class="breath-btn primary" onclick="selectBreath('478')">4-7-8 Technique</button>
+      <button class="breath-btn" onclick="selectBreath('box')">Box Breathing</button>
+      <button class="breath-btn" onclick="selectBreath('calm')">Calm Breath</button>
+    </div>
+    <div class="breath-container">
+      <div class="breath-circle" id="breathCircle">
+        <div class="breath-phase" id="breathPhase">Ready</div>
+      </div>
+      <div class="breath-count" id="breathCount">0</div>
+      <div class="breath-label" id="breathLabel">Select a technique above and press Start</div>
+      <div class="breath-controls">
+        <button class="breath-btn primary" id="breathStartBtn" onclick="startBreathing()">Start</button>
+        <button class="breath-btn" onclick="stopBreathing()">Stop</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INSIGHTS -->
+  <div class="page" id="page-insights">
+    <div style="font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:300;margin-bottom:6px">Your Insights</div>
+    <div style="color:var(--text2);font-size:14px;margin-bottom:28px" id="insightsSub">Loading your data...</div>
+    <div id="insightsLoading" style="text-align:center;padding:60px 0;color:var(--text3)">
+      <div style="font-size:32px;margin-bottom:12px">🔍</div>
+      <div style="font-size:14px">Analysing your patterns...</div>
+    </div>
+    <div id="insightsEmpty" style="display:none;text-align:center;padding:60px 0">
+      <div style="font-size:48px;margin-bottom:16px">🌱</div>
+      <div style="font-size:18px;font-family:'Cormorant Garamond',serif;margin-bottom:8px">Not enough data yet</div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:24px">Complete at least 3 daily check-ins to unlock AI-generated insights.</div>
+      <button class="submit-btn" style="max-width:220px;margin:0 auto" onclick="navigate('checkin')">Do a Check-In →</button>
+    </div>
+    <div id="insightsContent" style="display:none">
+      <div class="grid-3" style="margin-bottom:20px">
+        <div class="card"><div class="card-label">Avg Mood (14 days)</div><div class="card-value mood-ok" id="insAvgMood">—</div><div class="card-desc" id="insMoodDesc">—</div></div>
+        <div class="card"><div class="card-label">Top Trigger</div><div class="card-value" id="insTopTrigger" style="font-size:28px;font-family:'Cormorant Garamond'">—</div><div class="card-desc">Most frequent</div></div>
+        <div class="card"><div class="card-label">Check-Ins Done</div><div class="card-value" id="insCheckinCount" style="font-family:'Cormorant Garamond'">—</div><div class="card-desc">Last 14 days</div></div>
+      </div>
+      <div class="insights-grid">
+        <div>
+          <div class="insight-card" style="margin-bottom:16px">
+            <div class="insight-title"><div class="insight-dot dot-blue"></div>Pattern Analysis</div>
+            <div id="insPattern" style="font-size:14px;line-height:1.8;color:var(--text2)">Analysing...</div>
+          </div>
+          <div class="insight-card">
+            <div class="insight-title"><div class="insight-dot dot-green"></div>What's Working</div>
+            <div id="insWorking" style="font-size:14px;line-height:1.8;color:var(--text2)">Analysing...</div>
+          </div>
+        </div>
+        <div>
+          <div class="insight-card" style="margin-bottom:16px">
+            <div class="insight-title"><div class="insight-dot dot-gold"></div>Mood Triggers</div>
+            <div id="insTriggerBars"><div style="font-size:13px;color:var(--text3)">No trigger data yet.</div></div>
+          </div>
+          <div class="insight-card">
+            <div class="insight-title"><div class="insight-dot dot-blue"></div>This Week's Goal</div>
+            <div id="insGoal" style="font-size:14px;color:var(--text2);line-height:1.7;margin-bottom:14px">Loading...</div>
+            <div class="prog-item">
+              <div class="prog-label"><span>Check-ins this week</span><span id="insGoalCount" style="color:var(--accent2)">0 / 7</span></div>
+              <div class="prog-bar"><div class="prog-fill" id="insGoalBar" style="width:0%;background:linear-gradient(90deg,var(--accent2),rgba(126,200,160,0.4))"></div></div>
+            </div>
+            <div id="insEncouragement" style="margin-top:12px;font-size:13px;color:var(--text2);font-style:italic"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ASSESSMENT PAGE (PHQ-9 + GAD-7) -->
+  <div class="page" id="page-assessment">
+    <div style="font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:300;margin-bottom:6px">Clinical Assessments</div>
+    <div style="color:var(--text2);font-size:14px;margin-bottom:24px">Validated tools to track your mental health outcomes over time.</div>
+
+    <!-- Score Summary Cards -->
+    <div class="grid-2" id="assessSummary" style="margin-bottom:24px">
+      <div class="card">
+        <div class="card-label">PHQ-9 — Depression</div>
+        <div id="phq9ScoreDisplay" style="font-family:'Cormorant Garamond',serif;font-size:42px;font-weight:300;color:var(--text3)">—</div>
+        <div id="phq9SeverityDisplay" style="font-size:13px;color:var(--text3);margin-top:4px">No assessment yet</div>
+        <div id="phq9DueDisplay" style="font-size:11px;color:var(--text3);margin-top:4px"></div>
+        <button class="submit-btn" style="margin-top:12px;font-size:13px" onclick="startAssessment('PHQ9')">Take PHQ-9 →</button>
+      </div>
+      <div class="card">
+        <div class="card-label">GAD-7 — Anxiety</div>
+        <div id="gad7ScoreDisplay" style="font-family:'Cormorant Garamond',serif;font-size:42px;font-weight:300;color:var(--text3)">—</div>
+        <div id="gad7SeverityDisplay" style="font-size:13px;color:var(--text3);margin-top:4px">No assessment yet</div>
+        <div id="gad7DueDisplay" style="font-size:11px;color:var(--text3);margin-top:4px"></div>
+        <button class="submit-btn" style="margin-top:12px;font-size:13px;background:linear-gradient(135deg,var(--accent2),rgba(126,200,160,0.7))" onclick="startAssessment('GAD7')">Take GAD-7 →</button>
+      </div>
+    </div>
+
+    <!-- Trend Chart -->
+    <div class="assessment-card" id="assessTrendCard" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <div style="font-size:14px;font-weight:500">Score Trend</div>
+        <div style="display:flex;gap:8px">
+          <button class="outline-btn" style="font-size:11px;padding:5px 12px" onclick="showTrend('PHQ9')">PHQ-9</button>
+          <button class="outline-btn" style="font-size:11px;padding:5px 12px" onclick="showTrend('GAD7')">GAD-7</button>
+        </div>
+      </div>
+      <div class="trend-chart" id="trendChart"></div>
+      <div id="trendLabels" style="display:flex;gap:8px;margin-top:4px"></div>
+      <div id="trendSummary" style="margin-top:12px;font-size:13px;color:var(--text2)"></div>
+    </div>
+
+    <!-- Assessment Form -->
+    <div id="assessmentForm" style="display:none">
+      <div class="assessment-card">
+        <div id="assessFormHeader" style="margin-bottom:20px">
+          <div style="font-size:18px;font-weight:500;margin-bottom:4px" id="assessFormTitle"></div>
+          <div style="font-size:13px;color:var(--text2)" id="assessFormDesc"></div>
+          <div style="margin-top:12px;padding:10px 14px;background:var(--bg3);border-radius:8px;font-size:12px;color:var(--text3)">
+            Over the <strong style="color:var(--text)">last 2 weeks</strong>, how often have you been bothered by the following?
+            <div style="display:flex;gap:12px;margin-top:8px;flex-wrap:wrap">
+              <span>0 = Not at all</span><span>1 = Several days</span>
+              <span>2 = More than half the days</span><span>3 = Nearly every day</span>
+            </div>
+          </div>
+        </div>
+        <div id="assessQuestions"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)">
+          <div style="font-size:13px;color:var(--text3)">Progress: <span id="assessProgress">0</span> / <span id="assessTotal">0</span></div>
+          <button class="submit-btn" style="max-width:180px;margin:0" onclick="submitAssessment()" id="assessSubmitBtn">Submit →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div id="assessmentResults" style="display:none">
+      <div id="crisisBanner" class="crisis-banner" style="display:none">
+        <div style="font-size:14px;font-weight:500;color:var(--danger);margin-bottom:8px">⚠️ Important — Support Available</div>
+        <div style="font-size:13px;color:var(--text2);margin-bottom:12px">You indicated thoughts of self-harm. Please reach out for support immediately.</div>
+        <div style="font-size:13px;color:var(--text)">🆘 Call or text <strong>988</strong> (24/7) &nbsp;·&nbsp; Text <strong>HOME to 741741</strong> &nbsp;·&nbsp; <strong>findahelpline.com</strong></div>
+      </div>
+      <div class="score-display">
+        <div class="score-number" id="resultScore"></div>
+        <div class="score-label" id="resultSeverity"></div>
+        <div class="score-desc" id="resultAction"></div>
+      </div>
+      <div class="assessment-card">
+        <div style="font-size:14px;font-weight:500;margin-bottom:12px">What this means</div>
+        <div id="resultExplanation" style="font-size:13px;color:var(--text2);line-height:1.8"></div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:4px">
+        <button class="submit-btn" onclick="navigate('insights')">View Insights →</button>
+        <button class="outline-btn" onclick="resetAssessment()" style="flex:1">Take Another</button>
+      </div>
+    </div>
+  </div>
+
+  </div><!-- end .page-wrapper-2 -->
+</div><!-- end .main -->
+
+<script>
+// ── CONFIG ────────────────────────────────────────────────────
+// Change to your Railway URL when deploying
+// For local testing keep as: 'http://localhost:3001/api'
+const API_BASE = 'https://serene-backend-production.up.railway.app/api';
+
+// ── STATE ─────────────────────────────────────────────────────
+let authToken   = localStorage.getItem('serene_token');
+let currentUser = JSON.parse(localStorage.getItem('serene_user') || 'null');
+let selectedMood = null;
+let selectedTriggers = [];
+let sessionId = null;
+let breathInterval = null;
+let worryInterval  = null;
+let worrySecondsLeft = 0;
+let baActivities = JSON.parse(localStorage.getItem('ba_activities') || '[]');
+
+const pageTitles = {
+  dashboard: 'Dashboard', checkin: 'Daily Check-In',
+  chat: 'AI Therapist', cbt: 'CBT Toolkit',
+  breathing: 'Breathing', insights: 'Insights', assessment: 'Clinical Assessments'
+};
+
+// ── TOKEN REFRESH ─────────────────────────────────────────────
+async function refreshAuthToken() {
+  const refreshToken = localStorage.getItem('serene_refresh');
+  if (!refreshToken) return false;
+  try {
+    const r = await fetch(API_BASE + '/auth/refresh', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: refreshToken })
+    });
+    const data = await r.json();
+    if (data.access_token) {
+      authToken = data.access_token;
+      localStorage.setItem('serene_token', authToken);
+      localStorage.setItem('serene_token_expiry', Date.now() + 55 * 60 * 1000);
+      if (data.refresh_token) localStorage.setItem('serene_refresh', data.refresh_token);
+      return true;
+    }
+  } catch(e) {}
+  return false;
+}
+
+function isTokenExpired() {
+  const expiry = localStorage.getItem('serene_token_expiry');
+  if (!expiry) return false;
+  return Date.now() > parseInt(expiry);
+}
+
+function clearAuth() {
+  authToken = null; currentUser = null;
+  localStorage.removeItem('serene_token');
+  localStorage.removeItem('serene_user');
+  localStorage.removeItem('serene_refresh');
+  localStorage.removeItem('serene_token_expiry');
+}
+
+// ── API HELPER ────────────────────────────────────────────────
+async function api(method, path, body) {
+  // Auto-refresh if token is close to expiry
+  if (authToken && isTokenExpired()) {
+    const refreshed = await refreshAuthToken();
+    if (!refreshed) {
+      clearAuth();
+      showAuthModal('login');
+      return { error: 'Session expired. Please log in again.' };
+    }
+  }
+
+  const opts = {
+    method,
+    headers: { 'Content-Type': 'application/json' }
+  };
+  if (authToken) opts.headers['Authorization'] = 'Bearer ' + authToken;
+  if (body)      opts.body = JSON.stringify(body);
+
+  const r = await fetch(API_BASE + path, opts);
+
+  // Handle 401 — try refresh once then show login
+  if (r.status === 401) {
+    const refreshed = await refreshAuthToken();
+    if (refreshed) {
+      // Retry original request with new token
+      opts.headers['Authorization'] = 'Bearer ' + authToken;
+      const retry = await fetch(API_BASE + path, opts);
+      return retry.json();
+    } else {
+      clearAuth();
+      showAuthModal('login');
+      return { error: 'Session expired. Please log in again.' };
+    }
+  }
+
+  return r.json();
+}
+
+// ── NAVIGATE ──────────────────────────────────────────────────
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.mobile-nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.getAttribute('onclick')?.includes("'" + page + "'")) n.classList.add('active');
+  });
+  const mob = document.getElementById('mob-' + page);
+  if (mob) mob.classList.add('active');
+
+  if (page === 'dashboard') {
+    const h = new Date().getHours();
+    const g = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+    const name = currentUser?.full_name?.split(' ')[0] || 'there';
+    document.getElementById('headerTitle').textContent = g + ', ' + name;
+    loadDashboard();
+  } else {
+    document.getElementById('headerTitle').textContent = pageTitles[page] || page;
+  }
+
+  if (page === 'insights')   loadInsights();
+  if (page === 'assessment') loadAssessmentPage();
+  if (page === 'cbt') {
+    document.querySelectorAll('.tool-card').forEach(c => c.style.opacity = '1');
+    document.getElementById('cbtToolPanel').style.display = 'none';
+    document.querySelectorAll('#cbtToolPanel > div').forEach(p => p.style.display = 'none');
+  }
+  if (page === 'chat' && !sessionId) startNewSession();
+
+  // End current session when leaving chat to trigger memory extraction
+  if (page !== 'chat' && sessionId) {
+    api('POST', '/chat/end', { session_id: sessionId }).catch(() => {});
+  }
+
+  // Toggle scrollable wrapper visibility
+  const w1 = document.getElementById('pageWrapper');
+  const w2 = document.getElementById('pageWrapper2');
+  if (page === 'chat') {
+    if (w1) w1.style.display = 'none';
+    if (w2) w2.style.display = 'none';
+  } else {
+    if (w1) w1.style.display = 'flex';
+    if (w2) w2.style.display = 'flex';
+    window.scrollTo(0, 0);
+  }
+}
+
+// ── AUTH ──────────────────────────────────────────────────────
+function showAuthModal(mode) {
+  const modal = document.createElement('div');
+  modal.className = 'modal-overlay';
+  modal.id = 'authModal';
+  modal.innerHTML = `
+    <div class="auth-modal">
+      <div class="auth-title">${mode === 'login' ? 'Welcome back' : 'Create account'}</div>
+      <div class="auth-sub">${mode === 'login' ? 'Sign in to continue your journey.' : 'Start your mental wellness journey today.'}</div>
+      <div class="auth-error" id="authError"></div>
+      ${mode === 'register' ? '<input class="auth-input" id="authName" type="text" placeholder="Your full name">' : ''}
+      <input class="auth-input" id="authEmail" type="email" placeholder="Email address">
+      <input class="auth-input" id="authPass" type="password" placeholder="Password (min 8 characters)">
+      <button class="submit-btn" onclick="handleAuth('${mode}')">${mode === 'login' ? 'Sign In' : 'Create Account'}</button>
+      <div class="auth-toggle">
+        ${mode === 'login'
+          ? 'No account? <span onclick="switchAuth(\'register\')">Sign up free</span>'
+          : 'Already have an account? <span onclick="switchAuth(\'login\')">Sign in</span>'}
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+  setTimeout(() => document.getElementById('authEmail')?.focus(), 100);
+}
+
+function switchAuth(mode) {
+  document.getElementById('authModal')?.remove();
+  showAuthModal(mode);
+}
+
+async function handleAuth(mode) {
+  const email = document.getElementById('authEmail')?.value?.trim();
+  const pass  = document.getElementById('authPass')?.value;
+  const name  = document.getElementById('authName')?.value?.trim();
+  const errEl = document.getElementById('authError');
+
+  if (!email || !pass) { showAuthError('Please fill in all fields.'); return; }
+  if (mode === 'register' && !name) { showAuthError('Please enter your name.'); return; }
+  if (pass.length < 8) { showAuthError('Password must be at least 8 characters.'); return; }
+
+  const btn = document.querySelector('#authModal .submit-btn');
+  btn.disabled = true; btn.textContent = 'Please wait...';
+
+  const data = mode === 'login'
+    ? await api('POST', '/auth/login', { email, password: pass })
+    : await api('POST', '/auth/register', { email, password: pass, full_name: name });
+
+  if (data.error) { showAuthError(data.error); btn.disabled = false; btn.textContent = mode === 'login' ? 'Sign In' : 'Create Account'; return; }
+  if (data.requires_verification) { showAuthError('Check your email to verify your account, then log in.'); btn.disabled = false; btn.textContent = 'Sign In'; return; }
+
+  authToken   = data.access_token;
+  currentUser = data.user;
+  localStorage.setItem('serene_token', authToken);
+  localStorage.setItem('serene_user', JSON.stringify(currentUser));
+  // Store refresh token and expiry time
+  if (data.refresh_token) {
+    localStorage.setItem('serene_refresh', data.refresh_token);
+  }
+  // Store expiry — tokens last 1 hour
+  localStorage.setItem('serene_token_expiry', Date.now() + 55 * 60 * 1000);
+  document.getElementById('authModal')?.remove();
+  updateProfile();
+  loadDashboard();
+}
+
+function showAuthError(msg) {
+  const el = document.getElementById('authError');
+  if (el) { el.textContent = msg; el.style.display = 'block'; }
+}
+
+function logout() {
+  api('POST', '/auth/logout', {});
+  clearAuth();
+  toggleProfileMenu();
+  showAuthModal('login');
+}
+
+// ── PROFILE ───────────────────────────────────────────────────
+function updateProfile() {
+  if (!currentUser) return;
+  const initial = (currentUser.full_name || currentUser.email || 'U')[0].toUpperCase();
+  const name    = currentUser.full_name || currentUser.email;
+  document.getElementById('sidebarAvatar').textContent = initial;
+  document.getElementById('mobileAvatar').textContent  = initial;
+  document.getElementById('sidebarName').textContent   = name;
+  document.getElementById('menuName').textContent      = currentUser.full_name || 'User';
+  document.getElementById('menuEmail').textContent     = currentUser.email || '';
+  // Mobile profile menu
+  const mn = document.getElementById('mobileMenuName');
+  const me = document.getElementById('mobileMenuEmail');
+  if (mn) mn.textContent = currentUser.full_name || 'User';
+  if (me) me.textContent = currentUser.email || '';
+}
+
+function toggleProfileMenu() {
+  const m = document.getElementById('profileMenu');
+  m.style.display = m.style.display === 'none' ? 'block' : 'none';
+}
+
+function toggleMobileProfile() {
+  const m = document.getElementById('mobileProfileMenu');
+  if (!m) return;
+  m.style.display = m.style.display === 'none' ? 'block' : 'none';
+}
+document.addEventListener('click', e => {
+  if (!document.querySelector('.sidebar-footer')?.contains(e.target) &&
+      !document.getElementById('mobileAvatar')?.contains(e.target)) {
+    document.getElementById('profileMenu').style.display = 'none';
+  }
+  if (!document.getElementById('mobileAvatar')?.contains(e.target) &&
+      !document.getElementById('mobileProfileMenu')?.contains(e.target)) {
+    const mm = document.getElementById('mobileProfileMenu');
+    if (mm) mm.style.display = 'none';
+  }
+});
+
+// ── DASHBOARD ─────────────────────────────────────────────────
+async function loadDashboard() {
+  if (!authToken) return;
+  try {
+    const [week, summary] = await Promise.all([
+      api('GET', '/checkins/week'),
+      api('GET', '/insights/summary')
+    ]);
+
+    // Streak
+    const streak = summary.streak || 0;
+    document.getElementById('streakBadge').textContent = '🔥 ' + streak + ' day streak';
+
+    // Sessions
+    document.getElementById('dashSessions').textContent = summary.checkins_this_week || 0;
+
+    if (week.data && week.data.length > 0) {
+      const today = new Date().toISOString().split('T')[0];
+      const todayC = week.data.find(c => c.date === today);
+
+      if (todayC) {
+        document.getElementById('dashMood').textContent = todayC.mood_score;
+        document.getElementById('dashMood').className = 'card-value ' + (todayC.mood_score >= 7 ? 'mood-great' : todayC.mood_score >= 5 ? 'mood-ok' : 'mood-low');
+        document.getElementById('dashMoodDesc').textContent = 'Checked in today ✓';
+        if (todayC.anxiety_level) {
+          const l = todayC.anxiety_level <= 3 ? 'Low' : todayC.anxiety_level <= 6 ? 'Moderate' : 'High';
+          document.getElementById('dashAnxiety').textContent = l;
+          document.getElementById('dashAnxiety').style.color = todayC.anxiety_level <= 3 ? 'var(--accent2)' : todayC.anxiety_level <= 6 ? 'var(--accent3)' : 'var(--danger)';
+          document.getElementById('dashAnxietyDesc').textContent = 'Score: ' + todayC.anxiety_level + '/10';
+        }
+      }
+
+      // Mood bars
+      const bars = document.querySelectorAll('#moodBars .mood-bar');
+      week.data.forEach(c => {
+        const d = new Date(c.date + 'T12:00:00').getDay();
+        const i = d === 0 ? 6 : d - 1;
+        if (bars[i]) {
+          const pct = (c.mood_score / 10 * 100) + '%';
+          const col = c.mood_score >= 7 ? 'rgba(126,200,160' : c.mood_score >= 5 ? 'rgba(79,163,212' : 'rgba(224,112,112';
+          bars[i].style.height = pct;
+          bars[i].style.background = 'linear-gradient(to top,' + col + ',0.6),' + col + ',0.2))';
+          bars[i].setAttribute('data-label', ['M','T','W','T','F','S','S'][i] + ': ' + c.mood_score);
+        }
+      });
+
+      // Sub text
+      if (week.avg_mood) {
+        document.getElementById('dashSub').textContent = 'Average mood this week: ' + week.avg_mood + '/10 · ' + week.count + ' check-in' + (week.count !== 1 ? 's' : '');
+      }
+
+      // Wellbeing scores
+      const avg = parseFloat(week.avg_mood || 0);
+      const moodPct = Math.round(avg * 10);
+      const engPct  = Math.min(100, Math.round((week.count / 7) * 100));
+      document.getElementById('pMood').textContent = moodPct + '%'; document.getElementById('pMoodFill').style.width = moodPct + '%'; document.getElementById('pMood').style.color = 'var(--accent2)';
+      document.getElementById('pEng').textContent  = engPct  + '%'; document.getElementById('pEngFill').style.width  = engPct  + '%'; document.getElementById('pEng').style.color  = 'var(--accent3)';
+
+      // Anxiety Management — based on average anxiety level from check-ins
+      const anxCheckins = week.data.filter(c => c.anxiety_level);
+      if (anxCheckins.length > 0) {
+        const avgAnx = anxCheckins.reduce((s, c) => s + c.anxiety_level, 0) / anxCheckins.length;
+        // Lower anxiety = higher management score. Score = (10 - avgAnxiety) * 10
+        const anxPct = Math.min(100, Math.round((10 - avgAnx) * 10));
+        document.getElementById('pAnx').textContent = anxPct + '%';
+        document.getElementById('pAnxFill').style.width = anxPct + '%';
+        document.getElementById('pAnx').style.color = anxPct >= 60 ? 'var(--accent2)' : anxPct >= 40 ? 'var(--accent3)' : 'var(--danger)';
+      }
+
+      // Activity feed
+      document.getElementById('activityFeed').innerHTML = week.data.slice(-3).reverse().map(c =>
+        `<div class="activity-item"><div class="activity-icon act-blue">✅</div><div class="activity-content"><div class="activity-title">Daily Check-In — Mood ${c.mood_score}/10</div><div class="activity-time">${new Date(c.date+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})}</div></div></div>`
+      ).join('');
+
+      // AI recommendation
+      const rec = avg < 5 ? 'Your mood has been lower this week. Try a <strong style="color:var(--text)">breathing exercise</strong> or a short chat with the AI therapist.'
+        : avg < 7 ? 'You\'re making steady progress. A <strong style="color:var(--text)">thought record</strong> today could help identify any difficult patterns.'
+        : 'Great mood this week! Keep it going with tomorrow\'s <strong style="color:var(--text)">check-in</strong>.';
+      document.getElementById('aiRecommendation').innerHTML = rec;
+    }
+  } catch(e) { console.log('Dashboard error', e); }
+
+  // CBT Progress — runs independently of check-in data
+  try {
+    const thoughts = await api('GET', '/thoughts?limit=100');
+    console.log('[CBT Debug] thoughts response:', thoughts);
+    // Use total if available, fallback to data.length
+    const thoughtCount = thoughts.total ?? (thoughts.data ? thoughts.data.length : 0);
+    console.log('[CBT Debug] thought count:', thoughtCount);
+    if (thoughtCount > 0) {
+      const cbtPct = Math.min(100, Math.round((thoughtCount / 5) * 100));
+      document.getElementById('pCBT').textContent = cbtPct + '%';
+      document.getElementById('pCBTFill').style.width = cbtPct + '%';
+      document.getElementById('pCBT').style.color = 'var(--accent2)';
+    }
+  } catch(e) { console.log('CBT progress error', e); }
+
+  loadDashboardAssessments();
+}
+
+// ── DASHBOARD ASSESSMENT SCORES ───────────────────────────────
+async function loadDashboardAssessments() {
+  if (!authToken) return;
+  try {
+    const latest = await api('GET', '/assessments/latest');
+    const phq9   = latest.PHQ9;
+    const gad7   = latest.GAD7;
+
+    const hasData = (phq9 && phq9.total_score !== undefined) ||
+                    (gad7 && gad7.total_score !== undefined);
+
+    if (!hasData) {
+      document.getElementById('dashAssessGrid').style.display   = 'none';
+      document.getElementById('dashAssessPrompt').style.display = 'block';
+      return;
+    }
+
+    document.getElementById('dashAssessGrid').style.display   = 'grid';
+    document.getElementById('dashAssessPrompt').style.display = 'none';
+
+    // ── PHQ-9 ──────────────────────────────────────────────────
+    if (phq9 && phq9.total_score !== undefined) {
+      const s     = phq9.total_score;
+      const pct   = Math.round((s / 27) * 100);
+      const color = s <= 4 ? 'var(--accent2)' : s <= 9 ? 'var(--accent3)' : 'var(--danger)';
+      const sev   = s <= 4 ? 'None' : s <= 9 ? 'Mild Depression' : s <= 14 ? 'Moderate Depression' : s <= 19 ? 'Moderately Severe' : 'Severe Depression';
+      const act   = s <= 4 ? 'No treatment needed' : s <= 9 ? 'Monitor & self-help' : s <= 14 ? 'Consider professional support' : 'Professional support recommended';
+
+      document.getElementById('dashPhq9Score').textContent    = s;
+      document.getElementById('dashPhq9Score').style.color    = color;
+      document.getElementById('dashPhq9Severity').textContent = sev;
+      document.getElementById('dashPhq9Severity').style.color = color;
+      document.getElementById('dashPhq9Bar').style.width      = pct + '%';
+      document.getElementById('dashPhq9Bar').style.background = color;
+      document.getElementById('dashPhq9Action').textContent   = act;
+      document.getElementById('dashPhq9Due').textContent      = phq9.is_due
+        ? '⚠️ Due now' : `Next: ${new Date(phq9.next_due).toLocaleDateString('en-US',{month:'short',day:'numeric'})}`;
+      document.getElementById('dashPhq9Due').style.color      = phq9.is_due ? 'var(--accent3)' : 'var(--text3)';
+    }
+
+    // ── GAD-7 ──────────────────────────────────────────────────
+    if (gad7 && gad7.total_score !== undefined) {
+      const s     = gad7.total_score;
+      const pct   = Math.round((s / 21) * 100);
+      const color = s <= 4 ? 'var(--accent2)' : s <= 9 ? 'var(--accent3)' : 'var(--danger)';
+      const sev   = s <= 4 ? 'Minimal Anxiety' : s <= 9 ? 'Mild Anxiety' : s <= 14 ? 'Moderate Anxiety' : 'Severe Anxiety';
+      const act   = s <= 4 ? 'Anxiety well managed' : s <= 9 ? 'Self-help strategies helpful' : s <= 14 ? 'Consider professional support' : 'Professional support recommended';
+
+      document.getElementById('dashGad7Score').textContent    = s;
+      document.getElementById('dashGad7Score').style.color    = color;
+      document.getElementById('dashGad7Severity').textContent = sev;
+      document.getElementById('dashGad7Severity').style.color = color;
+      document.getElementById('dashGad7Bar').style.width      = pct + '%';
+      document.getElementById('dashGad7Bar').style.background = color;
+      document.getElementById('dashGad7Action').textContent   = act;
+      document.getElementById('dashGad7Due').textContent      = gad7.is_due
+        ? '⚠️ Due now' : `Next: ${new Date(gad7.next_due).toLocaleDateString('en-US',{month:'short',day:'numeric'})}`;
+      document.getElementById('dashGad7Due').style.color      = gad7.is_due ? 'var(--accent3)' : 'var(--text3)';
+    }
+
+  } catch(e) { console.log('Assessment dashboard error:', e); }
+}
+
+// ── CHECK-IN ──────────────────────────────────────────────────
+function selectMood(val) {
+  selectedMood = val;
+  document.querySelectorAll('.mood-option').forEach((el, i) => {
+    el.classList.toggle('selected', i + 1 === val);
+  });
+}
+
+function toggleTrigger(el, val) {
+  el.classList.toggle('active');
+  if (el.classList.contains('active')) selectedTriggers.push(val);
+  else selectedTriggers = selectedTriggers.filter(t => t !== val);
+}
+
+async function submitCheckin() {
+  if (!authToken) { showAuthModal('login'); return; }
+  if (!selectedMood) { alert('Please select your mood score.'); return; }
+
+  const btn = document.querySelector('#page-checkin .submit-btn');
+  btn.disabled = true; btn.textContent = 'Saving...';
+
+  const data = await api('POST', '/checkins', {
+    mood_score:    selectedMood,
+    anxiety_level: parseInt(document.getElementById('anxietySlider').value),
+    journal_text:  document.getElementById('journalText').value.trim() || null,
+    triggers:      selectedTriggers
+  });
+
+  if (data.error) { alert('Error: ' + data.error); btn.disabled = false; btn.textContent = 'Save Check-In'; return; }
+
+  btn.textContent = '✓ Check-In Saved!';
+  btn.style.background = 'linear-gradient(135deg,var(--accent2),#5fa87a)';
+  setTimeout(() => {
+    btn.textContent = 'Save Check-In'; btn.style.background = ''; btn.disabled = false;
+    document.getElementById('journalText').value = '';
+    selectedMood = null; selectedTriggers = [];
+    document.querySelectorAll('.mood-option').forEach(el => el.classList.remove('selected'));
+    document.querySelectorAll('.trigger-chip').forEach(el => el.classList.remove('active'));
+    navigate('dashboard');
+  }, 1800);
+}
+
+// ── CHAT ──────────────────────────────────────────────────────
+async function startNewSession() {
+  if (!authToken) return;
+  const data = await api('POST', '/chat/new', {});
+  if (data.session_id) sessionId = data.session_id;
+}
+
+function handleChatKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+async function sendMessage() {
+  if (!authToken) { showAuthModal('login'); return; }
+  const input = document.getElementById('chatInput');
+  const msg   = input.value.trim();
+  if (!msg) return;
+
+  appendChatBubble('user', msg);
+  input.value = ''; input.style.height = 'auto';
+  document.getElementById('sendBtn').disabled = true;
+
+  const messages = [
+    'Thinking...', 'Finding the right approach...', 
+    'Analysing...', 'Almost there...'
+  ];
+  let msgIndex = 0;
+  // Typing indicator
+  const typing = document.createElement('div');
+  typing.className = 'chat-bubble assistant';
+  typing.innerHTML = '<div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div><span id="typingMsg" style="font-size:11px;color:var(--text3);margin-left:8px">Thinking...</span>';
+  typing.id = 'typingIndicator';
+  document.getElementById('chatMessages').appendChild(typing);
+  scrollChat();
+
+  // Cycle through messages so user knows it is working
+  const msgTimer = setInterval(() => {
+    msgIndex = (msgIndex + 1) % messages.length;
+    const el = document.getElementById('typingMsg');
+    if (el) el.textContent = messages[msgIndex];
+  }, 3000);
+
+  const data = await api('POST', '/chat/message', { message: msg, session_id: sessionId });
+
+  document.getElementById('typingIndicator')?.remove();
+  clearInterval(msgTimer);
+  document.getElementById('sendBtn').disabled = false;
+
+  if (data.error) { appendChatBubble('assistant', 'Something went wrong. Please try again.'); return; }
+
+  const bubbleClass = data.is_crisis ? 'crisis' : 'assistant';
+  appendChatBubble(bubbleClass, data.message);
+  if (!sessionId && data.session_id) sessionId = data.session_id;
+}
+
+function appendChatBubble(role, text) {
+  const el = document.createElement('div');
+  el.className = 'chat-bubble ' + role;
+  el.textContent = text;
+  document.getElementById('chatMessages').appendChild(el);
+  scrollChat();
+}
+
+function scrollChat() {
+  const el = document.getElementById('chatMessages');
+  el.scrollTop = el.scrollHeight;
+}
+
+// ── CBT TOOLS ─────────────────────────────────────────────────
+function showCBTTool(tool) {
+  document.querySelectorAll('#cbtToolPanel > div').forEach(p => p.style.display = 'none');
+  document.querySelectorAll('.tool-card').forEach(c => c.style.opacity = '0.5');
+  document.getElementById('cbtToolPanel').style.display = 'block';
+  document.getElementById('tool-' + tool).style.display = 'block';
+  document.getElementById('tool-' + tool).scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+async function saveThought() {
+  if (!authToken) { showAuthModal('login'); return; }
+  const s = document.getElementById('t1').value.trim();
+  const t = document.getElementById('t2').value.trim();
+  if (!s || !t) { alert('Please fill in at least the situation and automatic thoughts.'); return; }
+  const data = await api('POST', '/thoughts', { situation: s, automatic_thoughts: t, balanced_response: document.getElementById('t3').value.trim() });
+  if (data.error) { alert('Error: ' + data.error); return; }
+  const btn = document.querySelector('#tool-thought .submit-btn');
+  btn.textContent = '✓ Saved!'; btn.style.background = 'linear-gradient(135deg,var(--accent2),#5fa87a)';
+  setTimeout(() => { btn.textContent = 'Save Record'; btn.style.background = ''; }, 2000);
+}
+
+async function analyzeThought() {
+  if (!authToken) { showAuthModal('login'); return; }
+  const s = document.getElementById('t1').value.trim();
+  const t = document.getElementById('t2').value.trim();
+  if (!s || !t) { alert('Please fill in the situation and automatic thoughts first.'); return; }
+  const feedbackEl = document.getElementById('thoughtFeedback');
+  const textEl     = document.getElementById('thoughtFeedbackText');
+  feedbackEl.style.display = 'block'; textEl.textContent = 'Analysing with AI...';
+  const saved = await api('POST', '/thoughts', { situation: s, automatic_thoughts: t, balanced_response: document.getElementById('t3').value.trim() });
+  if (saved.data?.id) {
+    const result = await api('POST', '/thoughts/' + saved.data.id + '/analyze', {});
+    if (result.analysis) { textEl.innerHTML = result.analysis.replace(/\n/g,'<br>'); return; }
+  }
+  textEl.textContent = 'AI analysis unavailable right now. Try again shortly.';
+}
+
+async function saveEvidence() {
+  if (!authToken) { showAuthModal('login'); return; }
+  const belief = document.getElementById('ev-belief').value.trim();
+  if (!belief) { alert('Please enter a belief to test.'); return; }
+  await api('POST', '/thoughts', { situation: 'Evidence Testing', automatic_thoughts: belief, evidence_for: document.getElementById('ev-for').value, evidence_against: document.getElementById('ev-against').value, balanced_response: document.getElementById('ev-conclusion').value });
+  const btn = document.querySelector('#tool-evidence .submit-btn');
+  btn.textContent = '✓ Saved!'; btn.style.background = 'linear-gradient(135deg,var(--accent2),#5fa87a)';
+  setTimeout(() => { btn.textContent = 'Save'; btn.style.background = ''; }, 2000);
+}
+
+async function analyzeEvidence() {
+  if (!authToken) { showAuthModal('login'); return; }
+  const belief = document.getElementById('ev-belief').value.trim();
+  if (!belief) { alert('Please enter a belief to test first.'); return; }
+  const feedbackEl = document.getElementById('evidenceFeedback');
+  const textEl     = document.getElementById('evidenceFeedbackText');
+  feedbackEl.style.display = 'block'; textEl.textContent = 'Analysing...';
+  const saved = await api('POST', '/thoughts', { situation: 'Evidence Testing', automatic_thoughts: belief, evidence_for: document.getElementById('ev-for').value, evidence_against: document.getElementById('ev-against').value, balanced_response: document.getElementById('ev-conclusion').value });
+  if (saved.data?.id) {
+    const result = await api('POST', '/thoughts/' + saved.data.id + '/analyze', {});
+    if (result.analysis) { textEl.innerHTML = result.analysis.replace(/\n/g,'<br>'); return; }
+  }
+  textEl.textContent = 'AI analysis unavailable right now.';
+}
+
+function selectChip(el, group) {
+  document.querySelectorAll('#tool-' + (group === 'ba' ? 'activation' : group) + ' .chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  if (group === 'ba') document.getElementById('baActivity').value = el.textContent.trim();
+}
+
+function saveActivation() {
+  const activity = document.getElementById('baActivity').value.trim();
+  if (!activity) { alert('Please select or type an activity.'); return; }
+  const item = { activity, when: document.getElementById('baWhen').value, why: document.getElementById('baWhy').value.trim(), moodBefore: document.getElementById('baMood').value, savedAt: new Date().toISOString() };
+  baActivities.unshift(item);
+  localStorage.setItem('ba_activities', JSON.stringify(baActivities.slice(0,10)));
+  renderBALog();
+  const btn = document.querySelector('#tool-activation .submit-btn');
+  btn.textContent = '✓ Scheduled!'; btn.style.background = 'linear-gradient(135deg,var(--accent2),#5fa87a)';
+  setTimeout(() => { btn.textContent = 'Schedule Activity'; btn.style.background = ''; document.getElementById('baActivity').value = ''; document.getElementById('baWhy').value = ''; }, 2000);
+}
+
+function renderBALog() {
+  if (!baActivities.length) return;
+  document.getElementById('baLog').style.display = 'block';
+  document.getElementById('baLogItems').innerHTML = baActivities.map(a =>
+    `<div style="padding:12px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;margin-bottom:8px;font-size:13px">
+      <div style="font-weight:500;margin-bottom:2px">${a.activity}</div>
+      <div style="color:var(--text3)">${a.when ? new Date(a.when).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}) : 'No time set'} · Mood before: ${a.moodBefore}/10</div>
+      ${a.why ? `<div style="color:var(--text2);margin-top:4px;font-style:italic">"${a.why}"</div>` : ''}
+    </div>`).join('');
+}
+
+function startWorryTimer() {
+  const mins = parseInt(document.getElementById('worryDuration').value);
+  worrySecondsLeft = mins * 60;
+  document.getElementById('worryTimerDisplay').style.display = 'block';
+  updateWorryDisplay();
+  clearInterval(worryInterval);
+  worryInterval = setInterval(() => {
+    worrySecondsLeft--;
+    updateWorryDisplay();
+    if (worrySecondsLeft <= 0) {
+      clearInterval(worryInterval);
+      document.getElementById('worryTimerCount').textContent = "Time's up!";
+      document.getElementById('worryTimerCount').style.color = 'var(--accent2)';
+    }
+  }, 1000);
+}
+
+function updateWorryDisplay() {
+  const m = Math.floor(worrySecondsLeft/60).toString().padStart(2,'0');
+  const s = (worrySecondsLeft%60).toString().padStart(2,'0');
+  document.getElementById('worryTimerCount').textContent = m + ':' + s;
+}
+
+function stopWorryTimer() { clearInterval(worryInterval); document.getElementById('worryTimerDisplay').style.display = 'none'; }
+
+function saveWorrySession() {
+  const worries = document.getElementById('worryList').value.trim();
+  if (!worries) { alert('Please write at least one worry before saving.'); return; }
+  if (authToken) api('POST', '/thoughts', { situation: 'Worry Time Session', automatic_thoughts: worries, balanced_response: document.getElementById('worrySolvable').value });
+  const btn = document.querySelector('#tool-worry .submit-btn');
+  btn.textContent = '✓ Session Saved!'; btn.style.background = 'linear-gradient(135deg,var(--accent2),#5fa87a)';
+  setTimeout(() => { btn.textContent = 'Save Session'; btn.style.background = ''; document.getElementById('worryList').value = ''; document.getElementById('worrySolvable').value = ''; }, 2000);
+}
+
+// ── BREATHING ─────────────────────────────────────────────────
+const breathingModes = {
+  '478': { name:'4-7-8', phases:['Inhale','Hold','Exhale'], times:[4,7,8] },
+  'box': { name:'Box Breathing', phases:['Inhale','Hold','Exhale','Hold'], times:[4,4,4,4] },
+  'calm':{ name:'Calm Breath', phases:['Inhale','Exhale'], times:[4,6] }
+};
+let currentBreathMode = '478';
+let breathPhaseIndex = 0;
+let breathCount = 0;
+let breathPhaseTimer = null;
+
+function selectBreath(mode) {
+  currentBreathMode = mode;
+  document.querySelectorAll('.breath-btn').forEach(b => b.classList.remove('primary'));
+  event.target.classList.add('primary');
+  stopBreathing();
+  document.getElementById('breathPhase').textContent = breathingModes[mode].name;
+  document.getElementById('breathCount').textContent = '0';
+  document.getElementById('breathLabel').textContent = 'Press Start when ready';
+}
+
+function startBreathing() {
+  stopBreathing();
+  breathPhaseIndex = 0; breathCount = 0;
+  runBreathPhase();
+}
+
+function runBreathPhase() {
+  const mode = breathingModes[currentBreathMode];
+  const phase = mode.phases[breathPhaseIndex];
+  const dur   = mode.times[breathPhaseIndex];
+  document.getElementById('breathPhase').textContent = phase;
+  document.getElementById('breathLabel').textContent = dur + ' seconds';
+  document.getElementById('breathCircle').style.transform = phase === 'Inhale' ? 'scale(1.25)' : phase === 'Exhale' ? 'scale(1)' : '';
+
+  let t = dur;
+  document.getElementById('breathCount').textContent = t;
+  clearInterval(breathInterval);
+  breathInterval = setInterval(() => {
+    t--;
+    document.getElementById('breathCount').textContent = t;
+    if (t <= 0) {
+      clearInterval(breathInterval);
+      breathPhaseIndex = (breathPhaseIndex + 1) % mode.phases.length;
+      if (breathPhaseIndex === 0) breathCount++;
+      document.getElementById('breathLabel').textContent = 'Cycle ' + breathCount;
+      runBreathPhase();
+    }
+  }, 1000);
+}
+
+function stopBreathing() {
+  clearInterval(breathInterval);
+  document.getElementById('breathPhase').textContent = 'Ready';
+  document.getElementById('breathCount').textContent = '0';
+  document.getElementById('breathLabel').textContent = 'Press Start when ready';
+  document.getElementById('breathCircle').style.transform = '';
+}
+
+// ── INSIGHTS ──────────────────────────────────────────────────
+async function loadInsights() {
+  if (!authToken) { showAuthModal('login'); return; }
+  document.getElementById('insightsLoading').style.display = 'block';
+  document.getElementById('insightsEmpty').style.display   = 'none';
+  document.getElementById('insightsContent').style.display = 'none';
+
+  try {
+    const [ins, sum] = await Promise.all([
+      api('GET', '/insights'),
+      api('GET', '/insights/summary')
+    ]);
+    document.getElementById('insightsLoading').style.display = 'none';
+
+    if (ins.checkins_needed > 0 || !ins.insights) {
+      document.getElementById('insightsEmpty').style.display = 'block';
+      document.getElementById('insightsSub').textContent = ins.message || 'Complete more check-ins to unlock insights.';
+      return;
+    }
+
+    document.getElementById('insightsContent').style.display = 'block';
+    document.getElementById('insightsSub').textContent = 'AI-generated patterns from your real check-in data.';
+    const s = ins.stats || {};
+    const i = ins.insights || {};
+
+    document.getElementById('insAvgMood').textContent     = s.avg_mood || '—';
+    document.getElementById('insMoodDesc').textContent    = 'Based on ' + (s.checkin_count || 0) + ' check-ins';
+    document.getElementById('insTopTrigger').textContent  = s.top_triggers?.[0]?.replace(/_/g,' ') || 'None yet';
+    document.getElementById('insCheckinCount').textContent= s.checkin_count || 0;
+    document.getElementById('insPattern').innerHTML       = (i.pattern_analysis || 'Keep checking in to reveal patterns.').replace(/\n/g,'<br>');
+    document.getElementById('insWorking').innerHTML       = (i.whats_working || 'More sessions needed.').replace(/\n/g,'<br>');
+    document.getElementById('insGoal').innerHTML          = i.goal_for_week ? '<strong style="color:var(--text)">' + i.goal_for_week + '</strong>' : 'Complete 7 check-ins this week.';
+    if (i.encouragement) document.getElementById('insEncouragement').textContent = '💬 ' + i.encouragement;
+
+    const weekCheckins = sum.checkins_this_week || 0;
+    const goalPct = Math.min(100, Math.round((weekCheckins/7)*100));
+    document.getElementById('insGoalCount').textContent = weekCheckins + ' / 7';
+    document.getElementById('insGoalBar').style.width   = goalPct + '%';
+
+    if (s.top_triggers?.length > 0) {
+      const colours = ['var(--danger)','var(--accent3)','var(--accent2)','var(--accent)'];
+      document.getElementById('insTriggerBars').innerHTML = s.top_triggers.map((t,i) => {
+        const pct = Math.round(100 - (i/s.top_triggers.length*60));
+        const label = t.replace(/_/g,' ').replace(/\b\w/g,l=>l.toUpperCase());
+        return `<div class="prog-item"><div class="prog-label"><span>${label}</span><span>${pct}%</span></div><div class="prog-bar"><div class="prog-fill" style="width:${pct}%;background:linear-gradient(90deg,${colours[i]||'var(--accent)'},rgba(100,100,100,0.2))"></div></div></div>`;
+      }).join('');
+    }
+  } catch(e) {
+    document.getElementById('insightsLoading').style.display = 'none';
+    document.getElementById('insightsSub').textContent = 'Could not load insights. Check your connection.';
+  }
+}
+
+// ── ASSESSMENTS ───────────────────────────────────────────────
+
+const PHQ9_QUESTIONS = [
+  'Little interest or pleasure in doing things',
+  'Feeling down, depressed, or hopeless',
+  'Trouble falling or staying asleep, or sleeping too much',
+  'Feeling tired or having little energy',
+  'Poor appetite or overeating',
+  'Feeling bad about yourself — or feeling like a failure or that you have let yourself or your family down',
+  'Trouble concentrating on things, such as reading or watching television',
+  'Moving or speaking so slowly that other people could have noticed — or being so fidgety or restless that you have been moving around much more than usual',
+  'Thoughts that you would be better off dead, or thoughts of hurting yourself in some way'
+];
+
+const GAD7_QUESTIONS = [
+  'Feeling nervous, anxious, or on edge',
+  'Not being able to stop or control worrying',
+  'Worrying too much about different things',
+  'Trouble relaxing',
+  'Being so restless that it is hard to sit still',
+  'Becoming easily annoyed or irritable',
+  'Feeling afraid, as if something awful might happen'
+];
+
+const ANSWER_LABELS = [
+  'Not at all',
+  'Several days',
+  'More than half the days',
+  'Nearly every day'
+];
+
+// State
+let currentAssessmentType = null;
+let assessmentAnswers     = [];
+
+// ── SEVERITY HELPERS ──────────────────────────────────────────
+function getPHQ9Info(score) {
+  if (score <= 4)  return { severity:'None',               color:'var(--accent2)', cls:'severity-none',     action:'No treatment needed. Monitor your wellbeing.' };
+  if (score <= 9)  return { severity:'Mild',               color:'var(--accent3)', cls:'severity-mild',     action:'Watchful waiting. Self-help resources recommended.' };
+  if (score <= 14) return { severity:'Moderate',           color:'var(--danger)',  cls:'severity-moderate', action:'Consider talking to a healthcare professional.' };
+  if (score <= 19) return { severity:'Moderately Severe',  color:'var(--danger)',  cls:'severity-severe',   action:'Active treatment plan strongly recommended.' };
+  return               { severity:'Severe',               color:'var(--danger)',  cls:'severity-severe',   action:'Please seek professional support immediately.' };
+}
+
+function getGAD7Info(score) {
+  if (score <= 4)  return { severity:'Minimal',  color:'var(--accent2)', cls:'severity-none',     action:'Anxiety is well managed. Keep monitoring.' };
+  if (score <= 9)  return { severity:'Mild',     color:'var(--accent3)', cls:'severity-mild',     action:'Self-help strategies may be beneficial.' };
+  if (score <= 14) return { severity:'Moderate', color:'var(--danger)',  cls:'severity-moderate', action:'Consider speaking with a healthcare professional.' };
+  return               { severity:'Severe',    color:'var(--danger)',  cls:'severity-severe',   action:'Please seek professional support.' };
+}
+
+function getResultExplanation(type, score, severity) {
+  const explanations = {
+    PHQ9: {
+      'None':               'Your responses suggest minimal depressive symptoms. Continue checking in regularly to track your wellbeing over time.',
+      'Mild':               'You are experiencing some mild depressive symptoms. Engaging with Serene\'s CBT tools — particularly Behavioural Activation — may help lift your mood.',
+      'Moderate':           'Your score suggests moderate depression. The CBT toolkit, daily check-ins, and AI therapy sessions can support you. Consider also speaking with a GP or counsellor.',
+      'Moderately Severe':  'You are experiencing significant depressive symptoms. Professional support alongside this app is strongly recommended. Your GP can discuss treatment options.',
+      'Severe':             'Your score indicates severe depression. Please reach out to a healthcare professional as soon as possible. You can also call 988 or text HOME to 741741 for immediate support.'
+    },
+    GAD7: {
+      'Minimal':  'Your anxiety levels are well managed right now. Keep using the breathing exercises and daily check-ins to maintain this.',
+      'Mild':     'You are experiencing some anxiety. The Worry Time and Breathing Exercise tools in Serene are designed specifically to help manage these symptoms.',
+      'Moderate': 'Your score suggests moderate anxiety. The CBT toolkit and AI therapy sessions can provide structured support. Consider also speaking with a healthcare professional.',
+      'Severe':   'You are experiencing significant anxiety symptoms. Professional support is recommended. Please speak with your GP or call 988 for immediate guidance.'
+    }
+  };
+  return explanations[type]?.[severity] || 'Thank you for completing this assessment. Track your score over time to see your progress.';
+}
+
+// ── LOAD ASSESSMENT PAGE ──────────────────────────────────────
+async function loadAssessmentPage() {
+  if (!authToken) { showAuthModal('login'); return; }
+  try {
+    const latest = await api('GET', '/assessments/latest');
+
+    // PHQ-9 card
+    const phq9 = latest.PHQ9;
+    if (phq9 && phq9.total_score !== undefined) {
+      const info = getPHQ9Info(phq9.total_score);
+      document.getElementById('phq9ScoreDisplay').textContent  = phq9.total_score;
+      document.getElementById('phq9ScoreDisplay').style.color  = info.color;
+      document.getElementById('phq9SeverityDisplay').textContent = info.severity + ' Depression';
+      document.getElementById('phq9SeverityDisplay').className = info.cls;
+      document.getElementById('phq9DueDisplay').textContent = phq9.is_due
+        ? '⚠️ Assessment due — please retake'
+        : `Next due: ${new Date(phq9.next_due).toLocaleDateString('en-US', {month:'short', day:'numeric'})}`;
+    } else {
+      document.getElementById('phq9DueDisplay').textContent = '📋 Baseline assessment recommended';
+    }
+
+    // GAD-7 card
+    const gad7 = latest.GAD7;
+    if (gad7 && gad7.total_score !== undefined) {
+      const info = getGAD7Info(gad7.total_score);
+      document.getElementById('gad7ScoreDisplay').textContent  = gad7.total_score;
+      document.getElementById('gad7ScoreDisplay').style.color  = info.color;
+      document.getElementById('gad7SeverityDisplay').textContent = info.severity + ' Anxiety';
+      document.getElementById('gad7SeverityDisplay').className = info.cls;
+      document.getElementById('gad7DueDisplay').textContent = gad7.is_due
+        ? '⚠️ Assessment due — please retake'
+        : `Next due: ${new Date(gad7.next_due).toLocaleDateString('en-US', {month:'short', day:'numeric'})}`;
+    } else {
+      document.getElementById('gad7DueDisplay').textContent = '📋 Baseline assessment recommended';
+    }
+
+    // Load trend if we have data
+    if ((phq9 && phq9.total_score !== undefined) || (gad7 && gad7.total_score !== undefined)) {
+      document.getElementById('assessTrendCard').style.display = 'block';
+      showTrend('PHQ9');
+    }
+
+  } catch(e) {
+    console.error('Assessment load error:', e);
+  }
+}
+
+// ── START ASSESSMENT ──────────────────────────────────────────
+function startAssessment(type) {
+  if (!authToken) { showAuthModal('login'); return; }
+
+  currentAssessmentType = type;
+  assessmentAnswers     = new Array(type === 'PHQ9' ? 9 : 7).fill(null);
+
+  const questions = type === 'PHQ9' ? PHQ9_QUESTIONS : GAD7_QUESTIONS;
+
+  // Set form header
+  document.getElementById('assessFormTitle').textContent = type === 'PHQ9'
+    ? 'PHQ-9 — Patient Health Questionnaire'
+    : 'GAD-7 — Generalised Anxiety Disorder Scale';
+
+  document.getElementById('assessFormDesc').textContent = type === 'PHQ9'
+    ? 'Validated tool for measuring depression severity · Kroenke, Spitzer & Williams (2001)'
+    : 'Validated tool for measuring anxiety severity · Spitzer et al. (2006)';
+
+  document.getElementById('assessTotal').textContent    = questions.length;
+  document.getElementById('assessProgress').textContent = '0';
+
+  // Build question HTML
+  const container = document.getElementById('assessQuestions');
+  container.innerHTML = questions.map((q, i) => `
+    <div class="assessment-question" id="q-block-${i}">
+      <div class="question-num">Question ${i + 1} of ${questions.length}</div>
+      <div class="question-text">${q}</div>
+      <div class="answer-options">
+        ${ANSWER_LABELS.map((label, val) => `
+          <div class="answer-option" id="q${i}-opt${val}" onclick="selectAnswer(${i}, ${val})">
+            <div style="font-size:16px;font-weight:500;margin-bottom:2px">${val}</div>
+            <div>${label}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+
+  // Show form
+  document.getElementById('assessmentResults').style.display = 'none';
+  document.getElementById('assessmentForm').style.display    = 'block';
+  document.getElementById('assessmentForm').scrollIntoView({ behavior:'smooth', block:'start' });
+
+  // Disable submit until all answered
+  document.getElementById('assessSubmitBtn').disabled = true;
+}
+
+// ── SELECT ANSWER ─────────────────────────────────────────────
+function selectAnswer(questionIndex, value) {
+  assessmentAnswers[questionIndex] = value;
+
+  // Highlight selected option
+  for (let v = 0; v <= 3; v++) {
+    const opt = document.getElementById(`q${questionIndex}-opt${v}`);
+    if (opt) opt.classList.toggle('selected', v === value);
+  }
+
+  // Update progress
+  const answered = assessmentAnswers.filter(a => a !== null).length;
+  document.getElementById('assessProgress').textContent = answered;
+
+  // Enable submit when all answered
+  const total = currentAssessmentType === 'PHQ9' ? 9 : 7;
+  document.getElementById('assessSubmitBtn').disabled = answered < total;
+}
+
+// ── SUBMIT ASSESSMENT ─────────────────────────────────────────
+async function submitAssessment() {
+  if (!authToken) { showAuthModal('login'); return; }
+
+  const total = currentAssessmentType === 'PHQ9' ? 9 : 7;
+  const unanswered = assessmentAnswers.filter(a => a === null).length;
+
+  if (unanswered > 0) {
+    alert(`Please answer all ${total} questions before submitting.`);
+    return;
+  }
+
+  const btn = document.getElementById('assessSubmitBtn');
+  btn.disabled = true;
+  btn.textContent = 'Submitting...';
+
+  try {
+    const result = await api('POST', '/assessments', {
+      type:      currentAssessmentType,
+      responses: assessmentAnswers
+    });
+
+    if (result.error) {
+      alert('Error: ' + result.error);
+      btn.disabled = false;
+      btn.textContent = 'Submit →';
+      return;
+    }
+
+    // Show results
+    showAssessmentResults(result);
+
+  } catch(e) {
+    alert('Something went wrong. Please try again.');
+    btn.disabled = false;
+    btn.textContent = 'Submit →';
+  }
+}
+
+// ── SHOW RESULTS ──────────────────────────────────────────────
+function showAssessmentResults(result) {
+  const type     = currentAssessmentType;
+  const score    = result.score;
+  const severity = result.severity;
+  const info     = type === 'PHQ9' ? getPHQ9Info(score) : getGAD7Info(score);
+
+  // Crisis banner
+  const crisisBanner = document.getElementById('crisisBanner');
+  if (result.crisis_flag) {
+    crisisBanner.style.display = 'block';
+  } else {
+    crisisBanner.style.display = 'none';
+  }
+
+  // Score display
+  document.getElementById('resultScore').textContent    = score + (type === 'PHQ9' ? ' / 27' : ' / 21');
+  document.getElementById('resultScore').style.color    = info.color;
+  document.getElementById('resultSeverity').textContent = severity + (type === 'PHQ9' ? ' Depression' : ' Anxiety');
+  document.getElementById('resultSeverity').style.color = info.color;
+  document.getElementById('resultAction').textContent   = info.action;
+
+  // Explanation
+  document.getElementById('resultExplanation').innerHTML = `
+    <p style="margin-bottom:12px">${getResultExplanation(type, score, severity)}</p>
+    <p style="color:var(--text3);font-size:12px">
+      Next assessment due in 14 days. Tracking your score over time reveals whether your 
+      ${type === 'PHQ9' ? 'depression' : 'anxiety'} symptoms are improving.
+    </p>
+    <div style="margin-top:14px;padding:12px;background:var(--bg3);border-radius:8px">
+      <div style="font-size:12px;color:var(--text3);margin-bottom:8px">Score interpretation</div>
+      ${type === 'PHQ9'
+        ? '<div style="font-size:12px;line-height:2;color:var(--text2)">0–4: None &nbsp;·&nbsp; 5–9: Mild &nbsp;·&nbsp; 10–14: Moderate &nbsp;·&nbsp; 15–19: Moderately Severe &nbsp;·&nbsp; 20–27: Severe</div>'
+        : '<div style="font-size:12px;line-height:2;color:var(--text2)">0–4: Minimal &nbsp;·&nbsp; 5–9: Mild &nbsp;·&nbsp; 10–14: Moderate &nbsp;·&nbsp; 15–21: Severe</div>'
+      }
+      <div style="font-size:11px;color:var(--text3);margin-top:6px">
+        ${type === 'PHQ9'
+          ? 'Reference: Kroenke, Spitzer & Williams (2001). Journal of General Internal Medicine, 16(9), 606–613.'
+          : 'Reference: Spitzer et al. (2006). Archives of Internal Medicine, 166(10), 1092–1097.'
+        }
+      </div>
+    </div>
+  `;
+
+  // Show results, hide form
+  document.getElementById('assessmentForm').style.display    = 'none';
+  document.getElementById('assessmentResults').style.display = 'block';
+  document.getElementById('assessmentResults').scrollIntoView({ behavior:'smooth', block:'start' });
+
+  // Reload scores at top
+  loadAssessmentPage();
+}
+
+// ── SHOW TREND ────────────────────────────────────────────────
+async function showTrend(type) {
+  try {
+    const result = await api('GET', `/assessments/trend?type=${type}&limit=8`);
+    const trendCard = document.getElementById('assessTrendCard');
+
+    if (!result.data || result.data.length < 2) {
+      document.getElementById('trendSummary').textContent = result.message || 'Complete more assessments to see your trend.';
+      return;
+    }
+
+    trendCard.style.display = 'block';
+    const data    = result.data;
+    const maxScore = type === 'PHQ9' ? 27 : 21;
+
+    // Draw bars
+    const chart  = document.getElementById('trendChart');
+    const labels = document.getElementById('trendLabels');
+
+    chart.innerHTML = data.map((item, i) => {
+      const pct   = Math.max(4, Math.round((item.total_score / maxScore) * 100));
+      const color = item.total_score <= 4  ? 'var(--accent2)'
+                  : item.total_score <= 9  ? 'var(--accent3)'
+                  : item.total_score <= 14 ? 'rgba(224,112,112,0.7)'
+                  : 'var(--danger)';
+      const date  = new Date(item.completed_at).toLocaleDateString('en-US', { month:'short', day:'numeric' });
+      return `<div class="trend-bar" style="height:${pct}%;background:${color}" data-label="${date}: ${item.total_score} (${item.severity})"></div>`;
+    }).join('');
+
+    labels.innerHTML = data.map(item =>
+      `<div style="flex:1;text-align:center;font-size:9px;color:var(--text3)">${new Date(item.completed_at).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</div>`
+    ).join('');
+
+    // Trend summary
+    if (result.trend) {
+      const t = result.trend;
+      const icon = t.direction === 'improving' ? '✅' : t.direction === 'worsening' ? '⚠️' : '➡️';
+      document.getElementById('trendSummary').innerHTML = `
+        <strong style="color:${t.direction === 'improving' ? 'var(--accent2)' : t.direction === 'worsening' ? 'var(--danger)' : 'var(--text)'}">${icon} ${t.interpretation}</strong>
+        <div style="margin-top:4px;color:var(--text3);font-size:11px">
+          First score: ${t.first_score} &nbsp;·&nbsp; Latest: ${t.latest_score} &nbsp;·&nbsp; ${t.assessments} assessments
+          ${t.is_clinically_significant ? ' &nbsp;·&nbsp; <strong style="color:var(--accent2)">Clinically significant change</strong>' : ''}
+        </div>
+      `;
+    }
+
+  } catch(e) {
+    console.error('Trend error:', e);
+  }
+}
+
+// ── RESET ─────────────────────────────────────────────────────
+function resetAssessment() {
+  currentAssessmentType = null;
+  assessmentAnswers     = [];
+  document.getElementById('assessmentForm').style.display    = 'none';
+  document.getElementById('assessmentResults').style.display = 'none';
+  document.getElementById('crisisBanner').style.display      = 'none';
+  window.scrollTo(0, 0);
+}
+
+// ── INIT ──────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', async () => {
+  if (baActivities.length) renderBALog();
+
+  if (authToken && currentUser) {
+    // Check if token is expired on page load
+    if (isTokenExpired()) {
+      const refreshed = await refreshAuthToken();
+      if (!refreshed) {
+        clearAuth();
+        showAuthModal('login');
+        return;
+      }
+    }
+    updateProfile();
+    loadDashboard();
+  } else {
+    showAuthModal('login');
+  }
+});
+</script>
+</body>
+</html>
