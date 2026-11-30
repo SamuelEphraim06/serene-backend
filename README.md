@@ -236,7 +236,7 @@ Your live URL will be something like `https://serene-backend-production.up.railw
 | Framework | Express.js |
 | Database | Supabase (PostgreSQL) |
 | Authentication | Supabase Auth (JWT) |
-| AI — Therapy | OpenAI OpenAI Haiku |
+| AI — Therapy | GPT-4o-mini |
 | AI — Embeddings | OpenAI text-embedding-3-small |
 | Vector Search | pgvector (Supabase extension) |
 | Deployment | Railway |
